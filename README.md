@@ -4,6 +4,40 @@
 
 PC 端通过 Windows SMTC（System Media Transport Controls）实时监听当前播放曲目，自动抓取同步歌词与专辑封面；Kobo 端通过局域网直连，基于 Linux Framebuffer (`/dev/fb0`) 与 FBInk 原生渲染界面，并在退出后无缝恢复原有阅读环境。
 
+## 示意图
+
+### 系统架构与局域网通信
+
+![系统架构与通信示意](docs/architecture.svg)
+
+### 界面视图与触控交互
+
+![界面视图与触控交互示意](docs/ui-modes.svg)
+
+### 局域网同步与控制时序
+
+```mermaid
+sequenceDiagram
+    participant Kobo as Kobo 电纸书 (inklyrics)
+    participant PC as Windows PC (inklyrics-pc.exe)
+    participant SMTC as Windows SMTC & 歌词源
+
+    Kobo->>PC: UDP 广播 :18924 (INKLYRICS_DISCOVER)
+    PC-->>Kobo: UDP 应答 (INKLYRICS_HERE:18923)
+    Kobo->>PC: GET /state (获取初始曲目与歌词状态)
+    loop 低功耗实时同步
+        Kobo->>PC: GET /wait?seq=N (HTTP 长轮询)
+        SMTC-->>PC: 曲目/进度/播放状态变化
+        PC-->>Kobo: 返回最新 MusicState (JSON)
+        opt 专辑封面更新
+            Kobo->>PC: GET /cover (获取缩放后的封面像素)
+        end
+        Note over Kobo: tiny-skia 离屏绘制 -> FBInk 局部刷新 /dev/fb0
+    end
+    Kobo->>PC: GET /cmd?act=play_pause|next|prev|seek
+    PC->>SMTC: 下发系统媒体控制指令
+```
+
 ## 主要特性
 
 - **Windows SMTC 监听与反向控制**
@@ -41,6 +75,7 @@ InkLyrics/
 │       ├── smtc.rs      # Windows SMTC 会话监听与媒体控制
 │       ├── lyrics.rs    # 多平台歌词搜索、匹配评分与 LRC 解析
 │       └── tray.rs      # Windows 系统托盘菜单、单实例与开机自启管理
+├── docs/                # README 架构与界面示意图 (SVG)
 ├── promo/               # 交互式产品展示页（纯 HTML/CSS/JS，可直接浏览器打开）
 ├── build_koboroot.py    # 交叉编译并打包通用安装包 KoboRoot.tgz
 └── music_mode.sh        # Kobo 端启动与退出恢复脚本（暂停/恢复 Nickel）

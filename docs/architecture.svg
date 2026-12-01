@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7F5F0"/>
+      <stop offset="100%" stop-color="#EFECE4"/>
+    </linearGradient>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C8461E"/>
+    </marker>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2A2622"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6E675F"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1120" height="520" rx="20" fill="url(#bgGrad)" stroke="#DDD7CB" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="40" y="48" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700" fill="#1F1B18">墨词 (InkLyrics) 系统架构与通信示意</text>
+  <text x="40" y="74" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" fill="#6E675F">Windows SMTC 监听 · 多源歌词匹配 · 局域网零配置发现 · Kobo 原生 Framebuffer 渲染</text>
+
+  <!-- ==================== LEFT: WINDOWS PC ==================== -->
+  <rect x="38" y="102" width="356" height="380" rx="18" fill="#FFFFFF" stroke="#D7D0C3" stroke-width="2"/>
+  <rect x="38" y="102" width="356" height="46" rx="18" fill="#1F1B18"/>
+  <rect x="38" y="130" width="356" height="18" fill="#1F1B18"/>
+  <circle cx="62" cy="125" r="5" fill="#C8461E"/>
+  <text x="78" y="130" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Windows PC 端 (inklyrics-pc.exe)</text>
+
+  <!-- SMTC Box -->
+  <rect x="58" y="166" width="316" height="68" rx="12" fill="#F8F6F1" stroke="#E2DDD2" stroke-width="1.5"/>
+  <text x="74" y="191" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1F1B18">SMTC 会话监听与控制 (smtc.rs)</text>
+  <text x="74" y="213" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#5D5750">读取歌名 / 歌手 / 专辑 / 进度 / 封面 · 提取主题色</text>
+
+  <!-- Lyrics Box -->
+  <rect x="58" y="250" width="316" height="74" rx="12" fill="#F8F6F1" stroke="#E2DDD2" stroke-width="1.5"/>
+  <text x="74" y="275" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1F1B18">多源歌词检索与匹配 (lyrics.rs)</text>
+  <text x="74" y="297" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#5D5750">网易云音乐 · QQ 音乐 · LRCLib 自动评分</text>
+  <text x="74" y="314" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#5D5750">双语翻译解析 · 墨水屏提前量补偿 (350ms)</text>
+
+  <!-- HTTP/UDP Server Box -->
+  <rect x="58" y="340" width="316" height="64" rx="12" fill="#FFF7F4" stroke="#E9B8A8" stroke-width="1.5"/>
+  <text x="74" y="365" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#C8461E">局域网服务 (main.rs)</text>
+  <text x="74" y="387" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#5D5750">UDP :18924 发现  |  HTTP :18923 长轮询</text>
+
+  <!-- Tray Box -->
+  <rect x="58" y="418" width="316" height="46" rx="10" fill="#F2EFE8" stroke="#E2DDD2" stroke-width="1.2"/>
+  <text x="74" y="446" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#3B3631">系统托盘后台常驻 (tray.rs) · 单实例 · 开机自启</text>
+
+  <!-- ==================== CENTER: LAN PROTOCOL ==================== -->
+  <rect x="424" y="138" width="272" height="308" rx="16" fill="#FFFFFF" fill-opacity="0.72" stroke="#D7D0C3" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <text x="560" y="168" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1F1B18">同一局域网 Wi-Fi</text>
+
+  <!-- Arrow 1: UDP Discovery -->
+  <line x1="680" y1="210" x2="440" y2="210" stroke="#6E675F" stroke-width="2" marker-end="url(#arrowMuted)"/>
+  <line x1="440" y1="226" x2="680" y2="226" stroke="#6E675F" stroke-width="2" marker-end="url(#arrowMuted)"/>
+  <text x="560" y="198" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" fill="#4B4640">UDP 广播: INKLYRICS_DISCOVER</text>
+  <text x="560" y="246" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#6E675F">应答: INKLYRICS_HERE:18923</text>
+
+  <!-- Arrow 2: HTTP State & Cover -->
+  <line x1="440" y1="296" x2="680" y2="296" stroke="#C8461E" stroke-width="2.5" marker-end="url(#arrowAccent)"/>
+  <text x="560" y="284" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#C8461E">状态 &amp; 歌词 &amp; 封面推送</text>
+  <text x="560" y="316" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#5D5750">GET /wait?seq=N  ·  GET /cover</text>
+
+  <!-- Arrow 3: Reverse Control -->
+  <line x1="680" y1="376" x2="440" y2="376" stroke="#2A2622" stroke-width="2.2" marker-end="url(#arrowDark)"/>
+  <text x="560" y="364" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1B18">反向媒体控制</text>
+  <text x="560" y="396" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#5D5750">/cmd?act=play_pause|next|prev|seek</text>
+  <text x="560" y="416" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#5D5750">/cmd?act=offset_plus|offset_minus</text>
+
+  <!-- ==================== RIGHT: KOBO E-INK ==================== -->
+  <rect x="726" y="102" width="356" height="380" rx="18" fill="#FFFFFF" stroke="#D7D0C3" stroke-width="2"/>
+  <rect x="726" y="102" width="356" height="46" rx="18" fill="#2A2622"/>
+  <rect x="726" y="130" width="356" height="18" fill="#2A2622"/>
+  <circle cx="750" cy="125" r="5" fill="#E39B24"/>
+  <text x="766" y="130" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Kobo 电纸书端 (inklyrics / ARMv7)</text>
+
+  <!-- Net Box -->
+  <rect x="746" y="166" width="316" height="58" rx="12" fill="#F8F6F1" stroke="#E2DDD2" stroke-width="1.5"/>
+  <text x="762" y="191" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1F1B18">网络同步与偏好持久化 (net.rs)</text>
+  <text x="762" y="212" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#5D5750">自动发现 PC · 保存显示模式/字体/方向设置</text>
+
+  <!-- Render Box -->
+  <rect x="746" y="238" width="316" height="80" rx="12" fill="#FFF7F4" stroke="#E9B8A8" stroke-width="1.5"/>
+  <text x="762" y="263" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#C8461E">原生 E-Ink 渲染引擎 (render.rs)</text>
+  <text x="762" y="285" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#5D5750">tiny-skia + ab_glyph 直绘 /dev/fb0</text>
+  <text x="762" y="303" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#5D5750">FBInk 局部脏区刷新 · 彩墨/黑白 · 字体扫描</text>
+
+  <!-- Input Box -->
+  <rect x="746" y="332" width="316" height="66" rx="12" fill="#F8F6F1" stroke="#E2DDD2" stroke-width="1.5"/>
+  <text x="762" y="357" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1F1B18">硬件事件输入 (input.rs)</text>
+  <text x="762" y="379" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#5D5750">evdev 触摸点击 · 物理翻页键 · 重力感应旋转</text>
+
+  <!-- Lifecycle Box -->
+  <rect x="746" y="412" width="316" height="52" rx="10" fill="#F2EFE8" stroke="#E2DDD2" stroke-width="1.2"/>
+  <text x="762" y="434" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#3B3631">NickelMenu 入口 (music_mode.sh)</text>
+  <text x="762" y="452" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#6E675F">启动时暂挂 Nickel · 退出后断 Wi-Fi 省电并恢复阅读</text>
+</svg>
