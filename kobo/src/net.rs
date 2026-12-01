@@ -3,7 +3,8 @@ use std::fs;
 use std::net::UdpSocket;
 use std::time::Duration;
 
-pub const MUSIC_CONFIG_PATH: &str = "/mnt/onboard/.adds/alpine/music_config.json";
+pub const CONFIG_PATH: &str = "/mnt/onboard/.adds/alpine/inklyrics_config.json";
+const LEGACY_CONFIG_PATH: &str = "/mnt/onboard/.adds/alpine/music_config.json";
 
 fn default_true() -> bool {
     true
@@ -122,9 +123,11 @@ impl Default for MusicState {
 }
 
 pub fn read_config() -> MusicConfig {
-    if let Ok(raw) = fs::read_to_string(MUSIC_CONFIG_PATH) {
-        if let Ok(c) = serde_json::from_str::<MusicConfig>(&raw) {
-            return c;
+    for path in [CONFIG_PATH, LEGACY_CONFIG_PATH] {
+        if let Ok(raw) = fs::read_to_string(path) {
+            if let Ok(c) = serde_json::from_str::<MusicConfig>(&raw) {
+                return c;
+            }
         }
     }
     MusicConfig::default()
@@ -132,7 +135,7 @@ pub fn read_config() -> MusicConfig {
 
 pub fn save_config(cfg: &MusicConfig) {
     if let Ok(s) = serde_json::to_string_pretty(cfg) {
-        let _ = fs::write(MUSIC_CONFIG_PATH, s);
+        let _ = fs::write(CONFIG_PATH, s);
     }
 }
 

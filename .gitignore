@@ -16,6 +16,7 @@
 *.log
 
 # Local device runtime config
+inklyrics_config.json
 music_config.json
 
 # Rendered promo video (binary media)

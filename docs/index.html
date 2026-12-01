@@ -2382,7 +2382,7 @@ body.export-mode .caption-overlay {
 
 .download-card {
   width: 100%;
-  max-width: 780px;
+  max-width: 840px;
   padding: 28px 30px 24px;
   border-radius: 22px;
   background: rgba(20, 21, 27, 0.96);
@@ -2504,6 +2504,12 @@ body.export-mode .caption-overlay {
   color: rgba(245, 244, 239, 0.85);
 }
 
+.dl-item-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .dl-item-actions {
   display: flex;
   align-items: center;
@@ -2529,6 +2535,27 @@ body.export-mode .caption-overlay {
 .dl-btn.primary:hover {
   transform: translateY(-1px);
   filter: brightness(1.08);
+}
+
+.dl-btn.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 130, 89, 0.38);
+  color: #ffd8ca;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.dl-btn.secondary:hover {
+  transform: translateY(-1px);
+  background: rgba(212, 82, 42, 0.28);
+  color: #fff;
 }
 
 .dl-raw-link {
@@ -3035,12 +3062,18 @@ body.export-mode .caption-overlay {
             <div class="dl-item">
               <div class="dl-item-head">
                 <span class="dl-badge kobo">KOBO 电子书端</span>
-                <code>KoboRoot.tgz</code>
+                <code>KoboRoot.tgz / lite.zip</code>
               </div>
-              <p class="dl-item-desc">通用拖拽安装包（内置 NickelMenu、FBInk 与基础字体）。连接电脑放入 <code>.kobo/</code> 目录后安全弹出重启即可。</p>
-              <div class="dl-item-actions">
-                <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">⚡ 加速下载 KoboRoot.tgz</a>
-                <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
+              <p class="dl-item-desc">原厂设备将 <code>KoboRoot.tgz</code> 放入 <code>.kobo/</code> 重启安装；已装 KOReader + NickelMenu 可直接解压 <code>InkLyrics-lite.zip</code>（~665 KB）到根目录免重启。</p>
+              <div class="dl-item-actions-stack">
+                <div class="dl-item-actions">
+                  <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">⚡ 通用全量包 KoboRoot.tgz</a>
+                  <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">原链</a>
+                </div>
+                <div class="dl-item-actions">
+                  <a class="dl-btn secondary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-lite.zip" target="_blank" rel="noopener noreferrer">⚡ KOReader 精简包 InkLyrics-lite.zip</a>
+                  <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-lite.zip" target="_blank" rel="noopener noreferrer">原链</a>
+                </div>
               </div>
             </div>
 

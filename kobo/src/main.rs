@@ -7,15 +7,16 @@ mod render;
 use input::{has_gsensor, run_event_loop, InputMsg, TouchCalib};
 #[cfg(target_os = "linux")]
 use net::{
-    build_agent, discover_pc, fetch_cover, fetch_state, read_config, send_cmd, send_seek,
-    wait_state, MusicConfig,
+    build_agent, discover_pc, fetch_cover, fetch_state, read_config, save_config, send_cmd,
+    send_seek, wait_state, MusicConfig,
 };
-use net::{save_config, CoverImage, MusicState};
+use net::{CoverImage, MusicState};
 #[cfg(target_os = "linux")]
-use render::{fb_to_logical, write_framebuffer, write_framebuffer_rects, HitAction, WaveMode};
 use render::{
-    render_screen, DisplayMode, FbInfo, Fonts, OrientMode, ScreenLayout, ScreenOrient, UiState,
-    ViewMode,
+    fb_to_logical, write_framebuffer, write_framebuffer_rects, HitAction, ScreenLayout, WaveMode,
+};
+use render::{
+    render_screen, DisplayMode, FbInfo, Fonts, OrientMode, ScreenOrient, UiState, ViewMode,
 };
 #[cfg(target_os = "linux")]
 use std::sync::{

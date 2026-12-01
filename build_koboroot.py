@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Package KoboRoot.tgz (universal all-device Kobo drag-and-drop installer).
+"""Package Kobo installers:
+1) dist/KoboRoot.tgz     (universal all-device Kobo drag-and-drop installer)
+2) dist/InkLyrics-lite.zip (minimal ~600 KB overlay for Kobo with KOReader + NickelMenu)
 
 Layout inside KoboRoot.tgz (extracted at / by Kobo firmware update):
   ./usr/local/Kobo/imageformats/libnm.so             (NickelMenu v0.6.0)
   ./mnt/onboard/.adds/nm/doc                         (NickelMenu docs)
   ./mnt/onboard/.adds/nm/inklyrics                   (InkLyrics menu entry, preserves existing nm/config)
   ./mnt/onboard/.adds/alpine/inklyrics               (static ARMv7 musl binary)
-  ./mnt/onboard/.adds/alpine/music_mode.sh           (launcher script, LF)
+  ./mnt/onboard/.adds/alpine/inklyrics.sh            (launcher script, LF)
   ./mnt/onboard/.adds/alpine/fbink                   (FBInk ARM binary from KOReader release)
   ./mnt/onboard/.adds/alpine/fonts/NotoSansCJKsc-Regular.otf
   ./mnt/onboard/.adds/alpine/fonts/NotoSans-Bold.ttf
   ./mnt/onboard/.adds/alpine/fonts/DroidSansMono.ttf
+
+Layout inside InkLyrics-lite.zip (extract directly to Kobo USB root /mnt/onboard):
+  .adds/nm/inklyrics
+  .adds/alpine/inklyrics
+  .adds/alpine/inklyrics.sh
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ import subprocess
 import tarfile
 import time
 import urllib.request
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -43,9 +51,9 @@ KOREADER_NEEDED = {
 }
 
 NM_CONFIG_CONTENT = (
-    "menu_item :main    :InkLyrics :cmd_spawn :quiet:/mnt/onboard/.adds/alpine/music_mode.sh\n"
-    "menu_item :library :InkLyrics :cmd_spawn :quiet:/mnt/onboard/.adds/alpine/music_mode.sh\n"
-    "menu_item :reader  :InkLyrics :cmd_spawn :quiet:/mnt/onboard/.adds/alpine/music_mode.sh\n"
+    "menu_item :main    :InkLyrics :cmd_spawn :quiet:/mnt/onboard/.adds/alpine/inklyrics.sh\n"
+    "menu_item :library :InkLyrics :cmd_spawn :quiet:/mnt/onboard/.adds/alpine/inklyrics.sh\n"
+    "menu_item :reader  :InkLyrics :cmd_spawn :quiet:/mnt/onboard/.adds/alpine/inklyrics.sh\n"
 )
 
 
@@ -177,7 +185,28 @@ def add_tar_bytes(tf: tarfile.TarFile, arcname: str, data: bytes, mode: int, mti
     tf.addfile(info, io.BytesIO(data))
 
 
-def build_package(skip_build: bool = False) -> Path:
+def add_zip_bytes(zf: zipfile.ZipFile, arcname: str, data: bytes, mode: int, dt: tuple[int, int, int, int, int, int]) -> None:
+    info = zipfile.ZipInfo(filename=arcname, date_time=dt)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.create_system = 3  # Unix permissions preserved when extracted on POSIX
+    info.external_attr = (mode & 0xFFFF) << 16
+    zf.writestr(info, data, compresslevel=9)
+
+
+def build_lite_zip(arm_bin_bytes: bytes, launcher_sh: bytes, nm_bytes: bytes) -> Path:
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    out_zip = DIST_DIR / "InkLyrics-lite.zip"
+    dt = time.localtime()[:6]
+    with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        add_zip_bytes(zf, ".adds/nm/inklyrics", nm_bytes, 0o644, dt)
+        add_zip_bytes(zf, ".adds/alpine/inklyrics", arm_bin_bytes, 0o755, dt)
+        add_zip_bytes(zf, ".adds/alpine/inklyrics.sh", launcher_sh, 0o755, dt)
+    size_kb = out_zip.stat().st_size / 1024
+    print(f"Done! {out_zip} ({size_kb:.1f} KB)")
+    return out_zip
+
+
+def build_package(skip_build: bool = False, lite_only: bool = False) -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     DIST_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -185,10 +214,17 @@ def build_package(skip_build: bool = False) -> Path:
         build_arm_binary()
     assert ARM_BIN.exists(), f"Missing binary: {ARM_BIN}"
 
+    arm_bin_bytes = ARM_BIN.read_bytes()
+    launcher_sh = (ROOT / "inklyrics.sh").read_bytes().replace(b"\r\n", b"\n")
+    nm_bytes = NM_CONFIG_CONTENT.encode("utf-8")
+
+    lite_zip = build_lite_zip(arm_bin_bytes, launcher_sh, nm_bytes)
+    if lite_only:
+        return lite_zip
+
     libnm, nm_doc = ensure_nickelmenu()
     ko_deps = ensure_koreader_deps()
 
-    music_sh = (ROOT / "music_mode.sh").read_bytes().replace(b"\r\n", b"\n")
     out_tgz = DIST_DIR / "KoboRoot.tgz"
     now = int(time.time())
 
@@ -196,9 +232,9 @@ def build_package(skip_build: bool = False) -> Path:
     with tarfile.open(out_tgz, "w:gz", compresslevel=9) as tf:
         add_tar_bytes(tf, "./usr/local/Kobo/imageformats/libnm.so", libnm.read_bytes(), 0o755, now)
         add_tar_bytes(tf, "./mnt/onboard/.adds/nm/doc", nm_doc.read_bytes(), 0o644, now)
-        add_tar_bytes(tf, "./mnt/onboard/.adds/nm/inklyrics", NM_CONFIG_CONTENT.encode("utf-8"), 0o644, now)
-        add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/inklyrics", ARM_BIN.read_bytes(), 0o755, now)
-        add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/music_mode.sh", music_sh, 0o755, now)
+        add_tar_bytes(tf, "./mnt/onboard/.adds/nm/inklyrics", nm_bytes, 0o644, now)
+        add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/inklyrics", arm_bin_bytes, 0o755, now)
+        add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/inklyrics.sh", launcher_sh, 0o755, now)
         add_tar_bytes(
             tf,
             "./mnt/onboard/.adds/alpine/fbink",
@@ -234,10 +270,11 @@ def build_package(skip_build: bool = False) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build KoboRoot.tgz installer for InkLyrics")
+    parser = argparse.ArgumentParser(description="Build KoboRoot.tgz and InkLyrics-lite.zip for InkLyrics")
     parser.add_argument("--no-build", action="store_true", help="Skip cargo build step")
+    parser.add_argument("--lite-only", action="store_true", help="Only build dist/InkLyrics-lite.zip")
     args = parser.parse_args()
-    build_package(skip_build=args.no_build)
+    build_package(skip_build=args.no_build, lite_only=args.lite_only)
 
 
 if __name__ == "__main__":

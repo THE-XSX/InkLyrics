@@ -185,6 +185,7 @@ impl FbInfo {
         Self::default()
     }
 
+    #[allow(dead_code)]
     pub fn render_target_size(&self, want_landscape: bool) -> (u32, u32, bool) {
         let orient = if want_landscape {
             ScreenOrient::LandscapeCw
@@ -3089,6 +3090,7 @@ fn run_fbink(args: &[&str]) {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum WaveMode {
     FullFlash,    // 全刷去残影（唯一保留 -w 的模式）
     Full,         // 常规全屏更新（GC16，不阻塞等待）

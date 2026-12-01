@@ -2,14 +2,14 @@
 
 SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)"
 if [ "${SCRIPT_DIR}" != "/tmp" ]; then
-    cp -pf "$0" "/tmp/music_mode.sh"
-    chmod 755 "/tmp/music_mode.sh"
-    exec "/tmp/music_mode.sh" "$@"
+    cp -pf "$0" "/tmp/inklyrics.sh"
+    chmod 755 "/tmp/inklyrics.sh"
+    exec "/tmp/inklyrics.sh" "$@"
 fi
 
 APP_DIR="/mnt/onboard/.adds/alpine"
 BIN="${APP_DIR}/inklyrics"
-PID_FILE="/tmp/music_mode.pid"
+PID_FILE="/tmp/inklyrics.pid"
 FBINK=""
 for cand in "/mnt/onboard/.adds/alpine/fbink" "/mnt/onboard/.adds/koreader/fbink" "/usr/bin/fbink" "/usr/local/bin/fbink"; do
     if [ -x "${cand}" ]; then

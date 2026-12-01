@@ -93,18 +93,25 @@ InkLyrics/
 │   ├── index.html       # 合并打包的单文件宣传片 & Kobo 模拟器（支持 htmlpreview / GitHub Pages）
 │   └── images/          # 宣传片关键画面与 --dump-ui 实机渲染截图
 ├── promo/               # 交互式宣传片源码（HTML/CSS/JS 模块化源文件）
-├── build_koboroot.py    # 交叉编译并打包通用安装包 KoboRoot.tgz
-└── music_mode.sh        # Kobo 端启动与退出恢复脚本（暂停/恢复 Nickel）
+├── build_koboroot.py    # 交叉编译并打包 KoboRoot.tgz（通用全量包）与 InkLyrics-lite.zip（精简免重启包）
+└── inklyrics.sh         # Kobo 端启动与退出恢复脚本（暂停/恢复 Nickel）
 ```
 
 ## 快速开始
 
 ### 1. 安装 Kobo 端
 
-1. 获取或构建安装包 `dist/KoboRoot.tgz`。
-2. 用数据线连接 Kobo 电脑端，将 `KoboRoot.tgz` 复制到 Kobo 设备的 `.kobo/` 目录下。
-3. 安全弹出设备，Kobo 将自动重启并完成安装（安装包内包含 NickelMenu v0.6.0、FBInk 与基础中英文字体，且保留原有 NickelMenu 配置）。
-4. 重启完成后，在 Kobo 菜单（NickelMenu）中点击 **`InkLyrics`** 即可进入歌词模式。
+提供两种安装方式，按设备现状任选其一即可：
+
+- **方式一：通用一键包 `KoboRoot.tgz`（适合未装过 NickelMenu / KOReader 的原厂设备）**
+  1. 获取或构建安装包 `dist/KoboRoot.tgz`（内置 NickelMenu v0.6.0、FBInk 与基础字体，且保留原有 NickelMenu 配置）。
+  2. 用数据线连接 Kobo，将 `KoboRoot.tgz` 复制到设备根目录的 `.kobo/` 目录下（**无需解压**）。
+  3. 安全弹出设备，Kobo 将自动重启并完成安装。
+- **方式二：极简免重启包 `InkLyrics-lite.zip`（适合已安装 KOReader + NickelMenu 的设备）**
+  1. 获取或构建 `dist/InkLyrics-lite.zip`（仅约 `665 KB`，直接复用设备已有 `/mnt/onboard/.adds/koreader/` 下的 `fbink` 与字体）。
+  2. 用数据线连接 Kobo，将 `InkLyrics-lite.zip` **解压到 Kobo 盘根目录**（合并其中的 `.adds/` 目录即可，**无需重启**）。
+
+安装完成后，在 Kobo 菜单（NickelMenu）中点击 **`InkLyrics`** 即可进入歌词模式。
 
 > 提示：若需使用更多中文字体，可将 `.ttf` / `.otf` 字体文件放入 Kobo 的 `/mnt/onboard/fonts/` 或 `/mnt/onboard/.adds/alpine/fonts/` 目录，程序会自动识别。
 
@@ -143,9 +150,9 @@ python build_koboroot.py
 脚本会自动完成以下工作：
 1. 调用 `cargo build --release --target armv7-unknown-linux-musleabihf` 编译 Kobo 端二进制。
 2. 从 GitHub 下载（并缓存到 `.cache_deps/`）NickelMenu v0.6.0 及 KOReader 发行版中的 `fbink` 与 Noto/Droid 字体。
-3. 生成通用安装包 `dist/KoboRoot.tgz`。
+3. 同时生成通用全量包 `dist/KoboRoot.tgz` 与 KOReader 精简包 `dist/InkLyrics-lite.zip`。
 
-如果已经提前编译好了 ARM 二进制文件，可跳过编译步骤直接打包：
+如果已经提前编译好了 ARM 二进制文件，可跳过编译步骤直接打包（或加 `--lite-only` 仅生成精简包）：
 
 ```powershell
 python build_koboroot.py --no-build
