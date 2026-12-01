@@ -2146,6 +2146,14 @@ body.export-mode .caption-overlay {
   margin-bottom: 26px;
 }
 
+.start-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .start-play-btn {
   display: inline-flex;
   align-items: center;
@@ -2163,6 +2171,25 @@ body.export-mode .caption-overlay {
 .start-play-btn:hover {
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 14px 36px rgba(212, 82, 42, 0.6);
+}
+
+.start-interactive-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f5f4ef;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.start-interactive-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .start-hints {

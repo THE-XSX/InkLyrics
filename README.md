@@ -4,15 +4,54 @@
 
 PC 端通过 Windows SMTC（System Media Transport Controls）实时监听当前播放曲目，自动抓取同步歌词与专辑封面；Kobo 端通过局域网直连，基于 Linux Framebuffer (`/dev/fb0`) 与 FBInk 原生渲染界面，并在退出后无缝恢复原有阅读环境。
 
-## 示意图
+---
 
-### 系统架构与局域网通信
+## 在线宣传片 & 交互体验
 
-![系统架构与通信示意](docs/architecture.svg)
+点击下方链接即可在浏览器中直接打开 **墨词 InkLyrics 交互宣传片 & 桌面模拟器**（支持自动播放 7 幕功能宣传片，也可点击「✦ 直接自由交互体验」或在网页中戳封面、点歌词、按物理翻页键切歌、切换彩墨/黑白/暗夜/Zen 与横竖屏）：
 
-### 界面视图与触控交互
+- 🌐 **网页在线交互（即点即开）**：[点击进入 InkLyrics 交互宣传片](https://htmlpreview.github.io/?https://github.com/THE-XSX/InkLyrics/blob/main/docs/index.html)
+- 🎛️ **本地直接打开**：打开 [docs/index.html](docs/index.html)（单文件打包版）或 [promo/index.html](promo/index.html) 播放宣传片，或以 `?interactive=1` 直接进入自由交互模式。
 
-![界面视图与触控交互示意](docs/ui-modes.svg)
+| 局域网 SMTC 实时同步 | 指尖戳词跳转 · 350ms 提前量 |
+| :---: | :---: |
+| <img src="docs/images/promo_2_desktop_sync.png" width="400" alt="局域网 SMTC 实时同步" /> | <img src="docs/images/promo_3_lyric_tap.png" width="400" alt="指尖戳词跳转" /> |
+| **暗夜反色 & Zen 禅意大字** | **G-Sensor 重力旋转 & 物理翻页切歌** |
+| <img src="docs/images/promo_4_zen_dark.png" width="400" alt="暗夜反色与 Zen 模式" /> | <img src="docs/images/promo_5_portrait_gsensor.png" width="400" alt="重力感应自动旋转与物理按键" /> |
+
+<details>
+<summary>查看更多宣传片关键画面（开场主题、技术架构与交互结尾）</summary>
+
+| 灵魂发问 · 主题开场 | 工程过剩实录 | 自由交互结尾页 |
+| :---: | :---: | :---: |
+| <img src="docs/images/promo_1_intro.png" width="270" alt="宣传片开场" /> | <img src="docs/images/promo_6_specs.png" width="270" alt="技术架构卡片" /> | <img src="docs/images/promo_7_outro.png" width="270" alt="交互结尾页" /> |
+
+</details>
+
+---
+
+## 界面示意图
+
+以下截图均为 Kobo 端内置渲染引擎（`--dump-ui`）实机离屏渲染输出：
+
+| 彩墨横屏 · 歌词模式 | 黑白墨水 · Carta 300 | 播放设置抽屉 |
+| :---: | :---: | :---: |
+| <img src="docs/images/1_color_landscape_sunny.png" width="260" alt="彩墨横屏歌词模式" /> | <img src="docs/images/3_bw_landscape_sunny.png" width="260" alt="黑白墨水横屏模式" /> | <img src="docs/images/7_sheet_color_landscape.png" width="260" alt="播放设置抽屉" /> |
+| **彩墨竖屏 · 双语译文** | **Zen 禅意大字（含控制胶囊）** | **纯封面黑胶模式** |
+| <img src="docs/images/2_color_portrait_nocturne.png" width="215" alt="彩墨竖屏双语歌词" /> | <img src="docs/images/4_zen_color_portrait_pill.png" width="215" alt="Zen 禅意模式" /> | <img src="docs/images/6_cover_color_portrait.png" width="215" alt="纯封面模式" /> |
+
+<details>
+<summary>查看更多界面（高分 Libra 屏自定义字体、横屏纯封面、等待连接与竖屏设置）</summary>
+
+| Libra 高分横屏 · 自定义楷体 | 横屏纯封面模式 | 等待 PC 连接 |
+| :---: | :---: | :---: |
+| <img src="docs/images/9_libra_1264x1680_landscape_customfont.png" width="260" alt="Libra 高分横屏自定义字体" /> | <img src="docs/images/5_cover_color_landscape.png" width="260" alt="横屏纯封面模式" /> | <img src="docs/images/8_offline_color_landscape.png" width="260" alt="等待 PC 连接" /> |
+| **Libra 高分竖屏** | **竖屏设置抽屉** | |
+| <img src="docs/images/10_libra_1264x1680_portrait.png" width="215" alt="Libra 高分竖屏" /> | <img src="docs/images/11_sheet_color_portrait.png" width="215" alt="竖屏设置抽屉" /> | |
+
+</details>
+
+---
 
 ### 局域网同步与控制时序
 
@@ -75,8 +114,10 @@ InkLyrics/
 │       ├── smtc.rs      # Windows SMTC 会话监听与媒体控制
 │       ├── lyrics.rs    # 多平台歌词搜索、匹配评分与 LRC 解析
 │       └── tray.rs      # Windows 系统托盘菜单、单实例与开机自启管理
-├── docs/                # README 架构与界面示意图 (SVG)
-├── promo/               # 交互式产品展示页（纯 HTML/CSS/JS，可直接浏览器打开）
+├── docs/                # 单文件在线交互宣传片 (index.html) 与 README 截图 (images/)
+│   ├── index.html       # 合并打包的单文件宣传片 & Kobo 模拟器（支持 htmlpreview / GitHub Pages）
+│   └── images/          # 宣传片关键画面与 --dump-ui 实机渲染截图
+├── promo/               # 交互式宣传片源码（HTML/CSS/JS 模块化源文件）
 ├── build_koboroot.py    # 交叉编译并打包通用安装包 KoboRoot.tgz
 └── music_mode.sh        # Kobo 端启动与退出恢复脚本（暂停/恢复 Nickel）
 ```

@@ -207,6 +207,7 @@
 
     startOverlay: document.getElementById("startOverlay"),
     btnStartFilm: document.getElementById("btnStartFilm"),
+    btnStartInteractive: document.getElementById("btnStartInteractive"),
 
     chaptersRow: document.getElementById("chaptersRow"),
     progressFill: document.getElementById("progressFill"),
@@ -871,7 +872,24 @@
     }
   }
 
+  function enterInteractivePlayground(toastMsg) {
+    el.startOverlay.classList.add("hidden");
+    film.startedOnce = true;
+    const koboVisible = (film.t >= 8.0 && film.t < 45.0) || film.t >= 53.5;
+    if (!koboVisible) {
+      film.interactiveMode = false;
+      film.t = TOTAL_DURATION;
+      renderAtTime(TOTAL_DURATION);
+    }
+    setInteractiveMode(true);
+    renderKoboDevice();
+    if (toastMsg) showKoboToast(toastMsg);
+  }
+
   el.btnStartFilm.addEventListener("click", () => startPlayback(true));
+  el.btnStartInteractive?.addEventListener("click", () => {
+    enterInteractivePlayground("已进入自由交互 · 随便点这台 Kobo！");
+  });
   el.btnPlayPause.addEventListener("click", togglePlayPause);
   el.btnReplay.addEventListener("click", () => startPlayback(true));
 
@@ -900,12 +918,9 @@
 
   el.btnModeToggle.addEventListener("click", () => {
     if (film.interactiveMode) {
-      startPlayback(false);
+      startPlayback(film.t >= TOTAL_DURATION - 0.5);
     } else {
-      el.startOverlay.classList.add("hidden");
-      film.startedOnce = true;
-      setInteractiveMode(true);
-      showKoboToast("已进入自由交互 · 随便点！");
+      enterInteractivePlayground("已进入自由交互 · 随便点！");
     }
   });
 
@@ -1176,8 +1191,9 @@
     renderKoboDevice();
   });
 
-  // Export mode (?export=1): hide player UI & expose timeline hook
-  const isExportMode = new URLSearchParams(window.location.search).get("export") === "1";
+  // Export mode (?export=1), timeline jump (?t=13.5), & direct interactive playground (?interactive=1)
+  const params = new URLSearchParams(window.location.search);
+  const isExportMode = params.get("export") === "1";
   if (isExportMode) {
     document.body.classList.add("export-mode");
   }
@@ -1185,9 +1201,24 @@
     TOTAL_DURATION,
     startPlayback,
     renderAtTime,
+    enterInteractivePlayground,
     film,
   };
 
-  // Initial render at t = 0
-  renderAtTime(0);
+  const tParam = params.get("t");
+  const isInteractiveParam = params.get("interactive") === "1";
+  if (isInteractiveParam) {
+    enterInteractivePlayground("已进入自由交互 · 随便点这台 Kobo！");
+    koboState.view = "lyrics";
+    renderKoboDevice();
+  } else if (tParam !== null && !Number.isNaN(parseFloat(tParam))) {
+    const tVal = Math.min(TOTAL_DURATION, Math.max(0, parseFloat(tParam)));
+    el.startOverlay.classList.add("hidden");
+    film.startedOnce = true;
+    film.t = tVal;
+    renderAtTime(tVal);
+  } else {
+    // Initial render at t = 0
+    renderAtTime(0);
+  }
 })();

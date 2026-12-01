@@ -9,6 +9,8 @@
 *.tgz
 
 # Local UI preview dumps & logs
+/*.png
+!/docs/images/*.png
 /ui_shots/
 **/ui_shots/
 *.log
