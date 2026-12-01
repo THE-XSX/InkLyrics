@@ -1,0 +1,34 @@
+# Rust build artifacts
+/target/
+**/target/
+**/*.rs.bk
+
+# Build & packaging outputs
+/dist/
+/.cache_deps/
+*.tgz
+
+# Local UI preview dumps & logs
+/ui_shots/
+**/ui_shots/
+*.log
+
+# Local device runtime config
+music_config.json
+
+# Rendered promo video (binary media)
+*.mp4
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

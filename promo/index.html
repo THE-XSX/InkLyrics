@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨词 InkLyrics 宣传片 · 没什么用</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="theater" id="theater">
+    <!-- 16:9 Cinema Stage -->
+    <main class="stage" id="stage" aria-label="墨词 InkLyrics 功能场景宣传片">
+      <div class="stage-inner" id="stageInner">
+      <!-- Dynamic Ambient Backdrop -->
+      <div class="bg-layer" id="bgLayer">
+        <div class="bg-grid"></div>
+        <div class="bg-glow bg-glow-1" id="bgGlow1"></div>
+        <div class="bg-glow bg-glow-2" id="bgGlow2"></div>
+        <div class="desk-surface" id="deskSurface"></div>
+        <div class="lamp-cone" id="lampCone"></div>
+        <div class="film-grain"></div>
+      </div>
+
+      <!-- Top-Left Minimal Watermark & Chapter Pill -->
+      <header class="film-hud-top">
+        <div class="brand-mark">
+          <span class="brand-dot"></span>
+          <span class="brand-name">墨词 · InkLyrics</span>
+          <span class="brand-sep">/</span>
+          <span class="brand-theme">主题影片：没什么用</span>
+        </div>
+        <div class="hud-actions">
+          <button class="hud-pill" id="btnModeToggle" type="button" title="切换影片播放与自由交互">
+            <span class="pill-dot"></span>
+            <span id="modeLabel">影片模式</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SCENE 1: Opening Kinetic Hook (0s - 8s) -->
+      <section class="scene scene-intro" id="sceneIntro">
+        <div class="intro-stack">
+          <p class="intro-eyebrow" id="introEyebrow">一个关于闲置电子书的严肃提案</p>
+          <h1 class="intro-title" id="introTitle">
+            <span class="line l1" id="introL1">你花了一千多买电纸书</span>
+            <span class="line l2" id="introL2">最后它主要用来：</span>
+          </h1>
+          <div class="intro-tags" id="introTags">
+            <span class="strike-tag" id="tag1">压泡面</span>
+            <span class="strike-tag" id="tag2">在桌面吃灰</span>
+            <span class="strike-tag" id="tag3">装作爱读书</span>
+          </div>
+          <div class="stamp-wrap" id="stampWrap">
+            <div class="useless-stamp" id="uselessStamp">
+              <span class="stamp-zh">没什么用</span>
+              <span class="stamp-en">TOTALLY USELESS · VOL.01</span>
+            </div>
+          </div>
+          <p class="intro-sub" id="introSub">但我们给它写了一套桌面歌词系统。</p>
+        </div>
+      </section>
+
+      <!-- SCENE 2: PC Monitor Prop (visible in Scene 2) -->
+      <div class="pc-prop" id="pcProp" aria-hidden="true">
+        <div class="pc-bezel">
+          <div class="pc-topbar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="pc-title">workspace — InkLyrics — Visual Studio Code</span>
+          </div>
+          <div class="pc-body">
+            <div class="pc-code">
+              <div class="code-line w70 accent"></div>
+              <div class="code-line w50"></div>
+              <div class="code-line w85"></div>
+              <div class="code-line w40 muted"></div>
+              <div class="code-line w65"></div>
+              <div class="code-line w80 accent"></div>
+              <div class="code-line w55"></div>
+              <div class="code-line w75 muted"></div>
+            </div>
+            <div class="smtc-badge" id="smtcBadge">
+              <div class="smtc-wave">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="smtc-text">
+                <strong>Windows SMTC 正在监听</strong>
+                <span id="smtcTrackName">晴天 - 周杰伦 · UDP:18924</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pc-stand"></div>
+        <!-- Wireless Packet Pulse -->
+        <div class="wifi-beam" id="wifiBeam">
+          <div class="wifi-packet" id="wifiPacket">LRC + COVER</div>
+        </div>
+      </div>
+
+      <!-- HERO HARDWARE: White Kobo Libra Colour -->
+      <div class="kobo-stage" id="koboStage">
+        <div class="kobo-shadow" id="koboShadow"></div>
+        <div class="kobo-device" id="koboDevice">
+          <!-- Libra Colour ergonomic grip & dual pill page-turn buttons -->
+          <div class="kobo-grip" id="koboGrip">
+            <div class="kobo-front-logo" aria-hidden="true">kobo</div>
+            <div class="phys-btn-group">
+              <button class="phys-btn" id="btnPhysPrev" type="button" title="物理翻页键：上一首">
+                <span class="phys-ridge"></span>
+              </button>
+              <button class="phys-btn" id="btnPhysNext" type="button" title="物理翻页键：下一首">
+                <span class="phys-ridge"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recessed White Step-Down E-Ink Screen Bezel -->
+          <div class="kobo-screen-bezel">
+            <div class="kobo-screen theme-color" id="koboScreen">
+              <!-- Authentic E-Ink Refresh Flash Overlay -->
+              <div class="eink-flash" id="einkFlash"></div>
+              <div class="eink-paper-texture"></div>
+
+              <!-- Top Meta Bar (exact match to render.rs draw_top_meta) -->
+              <div class="k-topbar" id="kTopbar">
+                <div class="k-status-left" title="退出回到阅读">
+                  <svg class="k-chev-svg" viewBox="0 0 14 24" aria-hidden="true">
+                    <path d="M11 3 L3 12 L11 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>阅读</span>
+                </div>
+                <div class="k-topbar-right">
+                  <button class="k-pill-btn" id="kModeChip" type="button">Kaleido 3</button>
+                  <span class="k-conn-dot" id="kConnDot"></span>
+                  <svg class="k-wifi-svg" viewBox="0 0 24 20" aria-hidden="true">
+                    <path d="M2 7 C7.5 1.8 16.5 1.8 22 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M5.5 11.2 C9 7.8 15 7.8 18.5 11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="12" cy="16.2" r="1.9" fill="currentColor"/>
+                  </svg>
+                  <span class="k-clock" id="kClock">10:15</span>
+                  <span class="k-bat-wrap">
+                    <svg class="k-bat-svg" viewBox="0 0 34 16" aria-hidden="true">
+                      <rect x="1" y="2" width="28" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                      <rect x="3.5" y="4.5" width="20" height="7" rx="1" fill="currentColor"/>
+                      <rect x="30" y="5.5" width="2.5" height="5" rx="1" fill="currentColor"/>
+                    </svg>
+                    <span class="k-bat-pct">86%</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Main View (exact 4 layouts from render.rs render_main_view) -->
+              <div class="k-main-view" id="kMainView">
+                <button class="k-cover-box" id="kCoverBox" type="button" title="轻触切换纯封面/歌词">
+                  <div class="k-cover-art" id="kCoverArt"></div>
+                </button>
+
+                <div class="k-info-row">
+                  <div class="k-track-head">
+                    <div class="k-title" id="kTitle">晴天</div>
+                    <div class="k-artist" id="kArtist">周杰伦 · 叶惠美</div>
+                    <div class="k-quiet-note" id="kCoverNoteText">轻触封面或 ··· 切回歌词</div>
+                  </div>
+                  <div class="k-fn-btns">
+                    <button class="k-fn-btn" id="kBtnZen" type="button" title="进入 Zen 禅意模式">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button class="k-fn-btn" id="kSheetBtn" type="button" title="播放设置">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="5.5" cy="12" r="1.9" fill="currentColor"/>
+                        <circle cx="12" cy="12" r="1.9" fill="currentColor"/>
+                        <circle cx="18.5" cy="12" r="1.9" fill="currentColor"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Strictly 3-Line Lyrics with Accent Vertical Bar -->
+                <div class="k-lyrics-box" id="kLyricsBox">
+                  <button class="k-lyric-prev" id="kLyricPrev" type="button">
+                    <span id="kPrevText">故事的小黄花 从出生那年就飘着</span>
+                  </button>
+                  <div class="k-lyric-curr-wrap">
+                    <div class="k-lyric-bar"></div>
+                    <div class="k-lyric-curr-col">
+                      <div class="k-lyric-curr" id="kCurrText">童年的荡秋千 随记忆一直晃到现在</div>
+                      <div class="k-lyric-trans" id="kCurrTrans">Childhood swings swayed in memory until now</div>
+                    </div>
+                  </div>
+                  <button class="k-lyric-next" id="kLyricNext" type="button">
+                    <span id="kNextText">Re So So Si Do Si La So La Si Si Si Si La Si La So</span>
+                  </button>
+                </div>
+
+                <!-- Progress + Circular Transport Controls -->
+                <div class="k-controls-bar">
+                  <div class="k-progress-wrap">
+                    <div class="k-progress-track" id="kProgressTrack">
+                      <div class="k-progress-fill" id="kProgressFill"></div>
+                      <div class="k-progress-knob" id="kProgressKnob"></div>
+                    </div>
+                    <div class="k-times-row">
+                      <span class="k-time" id="kTimePos">01:24</span>
+                      <span class="k-time" id="kTimeDur">-03:05</span>
+                    </div>
+                  </div>
+                  <div class="k-transport">
+                    <button class="k-ctrl-btn" id="kBtnPrev" type="button" title="上一首">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="5" width="2.6" height="14" rx="1" fill="currentColor"/>
+                        <polygon points="19,5 8,12 19,19" fill="currentColor"/>
+                      </svg>
+                    </button>
+                    <button class="k-ctrl-play" id="kBtnPlay" type="button" title="播放/暂停">
+                      <svg id="kPlayIcon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+                        <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+                      </svg>
+                    </button>
+                    <button class="k-ctrl-btn" id="kBtnNext" type="button" title="下一首">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <polygon points="5,5 16,12 5,19" fill="currentColor"/>
+                        <rect x="17.4" y="5" width="2.6" height="14" rx="1" fill="currentColor"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Zen Mode View (exact match to render.rs render_zen_view) -->
+              <div class="k-zen-view" id="kZenView">
+                <div class="k-zen-top">
+                  <span class="k-zen-meta" id="kZenMeta">晴天 · 周杰伦</span>
+                  <span class="k-zen-time" id="kZenTime">01:24 / 04:29</span>
+                </div>
+                <div class="k-zen-center">
+                  <div class="k-zen-prev" id="kZenPrev">故事的小黄花 从出生那年就飘着</div>
+                  <div class="k-zen-now-wrap">
+                    <div class="k-lyric-bar"></div>
+                    <div class="k-zen-now-col">
+                      <div class="k-zen-curr" id="kZenCurr">童年的荡秋千 随记忆一直晃到现在</div>
+                      <div class="k-zen-trans" id="kZenTrans">Childhood swings swayed in memory until now</div>
+                    </div>
+                  </div>
+                  <div class="k-zen-next" id="kZenNext">Re So So Si Do Si La So...</div>
+                </div>
+                <div class="k-zen-bar-track">
+                  <div class="k-zen-bar-fill" id="kZenBarFill"></div>
+                </div>
+                <div class="k-zen-pill" id="kZenPill">
+                  <button type="button" id="kZenPrevBtn" title="上一首">⏮</button>
+                  <button type="button" class="z-play" id="kZenPlayBtn" title="播放/暂停">❚❚</button>
+                  <button type="button" id="kZenNextBtn" title="下一首">⏭</button>
+                  <span class="z-sep"></span>
+                  <button type="button" id="kZenModeBtn" title="切换墨水模式">◐</button>
+                  <button type="button" id="kZenSheetBtn" title="播放设置">···</button>
+                  <span class="z-sep"></span>
+                  <button type="button" id="kZenExitBtn" title="退出 Zen">✕</button>
+                </div>
+              </div>
+
+              <!-- Settings Drawer Sheet (exact 8 rows from render.rs render_sheet) -->
+              <div class="k-sheet-backdrop" id="kSheet">
+                <div class="k-sheet-card" id="kSheetCard">
+                  <div class="k-sheet-head">
+                    <span>播放设置</span>
+                    <button class="k-sheet-close" id="kSheetClose" type="button">✕</button>
+                  </div>
+                  <div class="k-sheet-row">
+                    <span>歌词偏移</span>
+                    <div class="k-step-pill">
+                      <button type="button" id="kOffsetMinus">−</button>
+                      <span id="kOffsetVal">+0.5s</span>
+                      <button type="button" id="kOffsetPlus">+</button>
+                    </div>
+                  </div>
+                  <div class="k-sheet-row">
+                    <span>歌词字体</span>
+                    <div class="k-step-pill">
+                      <button type="button">‹</button>
+                      <span>默认</span>
+                      <button type="button">›</button>
+                    </div>
+                  </div>
+                  <div class="k-sheet-row">
+                    <span>双语译文</span>
+                    <div class="k-seg">
+                      <button type="button" data-sub="on" class="active">开</button>
+                      <button type="button" data-sub="off">关</button>
+                    </div>
+                  </div>
+                  <div class="k-sheet-row">
+                    <span>显示方式</span>
+                    <div class="k-seg">
+                      <button type="button" data-view="lyrics" class="active">歌词</button>
+                      <button type="button" data-view="cover">大封面</button>
+                    </div>
+                  </div>
+                  <div class="k-sheet-row">
+                    <span>屏幕方向</span>
+                    <div class="k-seg">
+                      <button type="button" data-orient="landscape" class="active">横屏</button>
+                      <button type="button" data-orient="portrait">竖屏</button>
+                      <button type="button" data-orient="auto">自动</button>
+                    </div>
+                  </div>
+                  <div class="k-sheet-row">
+                    <span>墨水模式</span>
+                    <div class="k-seg">
+                      <button type="button" data-theme="color" class="active">彩墨</button>
+                      <button type="button" data-theme="bw">黑白</button>
+                      <button type="button" data-theme="dark">暗夜</button>
+                    </div>
+                  </div>
+                  <div class="k-sheet-row">
+                    <span>屏幕维护</span>
+                    <button type="button" class="k-action-pill" id="kFullRefreshBtn">全刷去残影</button>
+                  </div>
+                  <div class="k-sheet-row">
+                    <div class="k-pc-meta">
+                      <span>PC 音乐服务</span>
+                      <small>已连接 · 192.168.1.18:18923</small>
+                    </div>
+                    <button type="button" class="k-action-pill" id="kReconnectBtn">重新连接</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Toast Pill -->
+              <div class="k-toast" id="kToast">已跳转至该句歌词</div>
+
+              <!-- Simulated Finger Tap Indicator (Scene 3) -->
+              <div class="finger-tap" id="fingerTap">
+                <div class="finger-ring"></div>
+                <div class="finger-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Technical Callouts around Kobo -->
+        <div class="callout callout-1" id="callout1">
+          <span class="c-tag">E-INK 补偿</span>
+          <span class="c-val">350ms 提前量触发 · 局部矩形刷新</span>
+        </div>
+        <div class="callout callout-2" id="callout2">
+          <span class="c-tag">三引擎词库</span>
+          <span class="c-val">网易云 · QQ音乐 · LRCLIB 双语</span>
+        </div>
+        <div class="callout callout-3" id="callout3">
+          <span class="c-tag">G-SENSOR</span>
+          <span class="c-val">重力感应自动旋转 · 翻页键切歌</span>
+        </div>
+      </div>
+
+      <!-- SCENE 6: Over-Engineered Tech Montage -->
+      <section class="scene-specs" id="sceneSpecs">
+        <div class="specs-header">
+          <span class="specs-kicker">工程过剩实录 / OVER-ENGINEERED FOR NOTHING</span>
+          <h2>为了这件没什么用的事，我们认真写了：</h2>
+        </div>
+        <div class="specs-grid">
+          <div class="spec-card" id="spec1">
+            <div class="spec-num">Rust</div>
+            <div class="spec-label">双端原生架构</div>
+            <div class="spec-desc">PC Windows SMTC 监听 + Kobo armv7-musl 直驱</div>
+          </div>
+          <div class="spec-card" id="spec2">
+            <div class="spec-num">tiny-skia</div>
+            <div class="spec-label">自研帧缓冲渲染</div>
+            <div class="spec-desc">矢量圆角抗锯齿直写 /dev/fb0，不跑浏览器套壳</div>
+          </div>
+          <div class="spec-card" id="spec3">
+            <div class="spec-num">fbink</div>
+            <div class="spec-label">局部闪烁控制</div>
+            <div class="spec-desc">歌词行脏矩形局部刷新 + 一键全刷去残影</div>
+          </div>
+          <div class="spec-card" id="spec4">
+            <div class="spec-num">Zero</div>
+            <div class="spec-label">系统零入侵</div>
+            <div class="spec-desc">NickelMenu 一键启动，按电源键关 Wi-Fi 回到阅读</div>
+          </div>
+        </div>
+        <div class="specs-punch">
+          <span>实用价值：≈ 0</span>
+          <span class="sep">·</span>
+          <span class="hl">桌面愉悦度：100%</span>
+        </div>
+      </section>
+
+      <!-- SCENE 7: End Slate & Interactive Controls -->
+      <section class="scene-outro" id="sceneOutro">
+        <div class="outro-copy">
+          <div class="outro-badge">墨词 INKLYRICS · V0.2</div>
+          <h2 class="outro-title">确实没什么用。<br /><span>但就是很想摆在桌上。</span></h2>
+          <p class="outro-desc">Kobo Clara / Libra 系列 · Windows 10/11 · 同一局域网即连即用</p>
+          <div class="outro-cta-row">
+            <button class="cta-primary" id="btnReplay" type="button">↻ 重播宣传片</button>
+            <button class="cta-secondary" id="btnPlayInteractive" type="button">✦ 亲手戳一戳右边这台 Kobo</button>
+          </div>
+          <div class="interactive-dock" id="interactiveDock">
+            <span class="dock-label">快速体验：</span>
+            <button type="button" class="dock-btn" data-act="theme">切色温 (彩/白/暗)</button>
+            <button type="button" class="dock-btn" data-act="zen">Zen 模式</button>
+            <button type="button" class="dock-btn" data-act="cover">纯封面</button>
+            <button type="button" class="dock-btn" data-act="orient">横/竖屏</button>
+            <button type="button" class="dock-btn" data-act="next">翻页键切歌</button>
+            <button type="button" class="dock-btn" data-act="sheet">设置菜单</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene Story Caption Bar (Subtitles + Scene Badge) -->
+      <div class="caption-overlay" id="captionOverlay">
+        <div class="scene-badge" id="sceneBadge">PROLOGUE</div>
+        <div class="caption-main" id="captionMain">你买了一台电纸书，然后它开始替你显示歌词。</div>
+        <div class="caption-sub" id="captionSub">生产力提升 0%。</div>
+      </div>
+      </div><!-- /.stage-inner -->
+
+      <!-- Center Start Overlay (Before Playback Starts) -->
+      <div class="start-overlay" id="startOverlay">
+        <div class="start-card">
+          <div class="start-tag">墨词 INKLYRICS · 功能场景宣传片 (01:02)</div>
+          <h2 class="start-headline">主题：<span>「没什么用」</span></h2>
+          <p class="start-note">关于如何把一台正经电子书，变成一块只用来发呆听歌的桌面摆件。</p>
+          <button class="start-play-btn" id="btnStartFilm" type="button">
+            <span class="play-tri">▶</span>
+            <span>立即播放（建议开启声音）</span>
+          </button>
+          <div class="start-hints">
+            <span>空格 播放/暂停</span>
+            <span>·</span>
+            <span>点击底部时间轴跳转场景</span>
+            <span>·</span>
+            <span>结尾可交互试玩</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Cinema Transport & Chapter Scrubber -->
+      <footer class="player-bar" id="playerBar">
+        <div class="chapters-row" id="chaptersRow">
+          <div class="chapter-progress-bg" id="progressTrack">
+            <div class="chapter-progress-fill" id="progressFill"></div>
+            <div class="chapter-ticks" id="chapterTicks"></div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <div class="controls-left">
+            <button class="ctrl-btn" id="btnPlayPause" type="button" title="播放 / 暂停 (Space)">▶</button>
+            <button class="ctrl-btn" id="btnAudio" type="button" title="开启/关闭合成器配乐与音效">🔊 声效开</button>
+            <span class="timecode" id="timecode">00:00 / 01:02</span>
+            <span class="now-chapter-name" id="nowChapterName">01 · 灵魂发问</span>
+          </div>
+          <div class="controls-right">
+            <button class="ctrl-btn small" id="btnSpeed" type="button" title="播放倍速">1.0x</button>
+            <button class="ctrl-btn small" id="btnFullscreen" type="button" title="全屏播放 (F)">⛶ 全屏</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
