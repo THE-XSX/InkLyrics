@@ -208,6 +208,11 @@
     startOverlay: document.getElementById("startOverlay"),
     btnStartFilm: document.getElementById("btnStartFilm"),
     btnStartInteractive: document.getElementById("btnStartInteractive"),
+    btnStartDownload: document.getElementById("btnStartDownload"),
+    btnDownloadOpen: document.getElementById("btnDownloadOpen"),
+    btnOutroDownload: document.getElementById("btnOutroDownload"),
+    downloadOverlay: document.getElementById("downloadOverlay"),
+    btnDownloadClose: document.getElementById("btnDownloadClose"),
 
     chaptersRow: document.getElementById("chaptersRow"),
     progressFill: document.getElementById("progressFill"),
@@ -890,6 +895,20 @@
   el.btnStartInteractive?.addEventListener("click", () => {
     enterInteractivePlayground("已进入自由交互 · 随便点这台 Kobo！");
   });
+
+  function setDownloadModal(open) {
+    if (!el.downloadOverlay) return;
+    el.downloadOverlay.classList.toggle("open", open);
+    el.downloadOverlay.setAttribute("aria-hidden", open ? "false" : "true");
+  }
+  el.btnDownloadOpen?.addEventListener("click", () => setDownloadModal(true));
+  el.btnStartDownload?.addEventListener("click", () => setDownloadModal(true));
+  el.btnOutroDownload?.addEventListener("click", () => setDownloadModal(true));
+  el.btnDownloadClose?.addEventListener("click", () => setDownloadModal(false));
+  el.downloadOverlay?.addEventListener("click", (e) => {
+    if (e.target === el.downloadOverlay) setDownloadModal(false);
+  });
+
   el.btnPlayPause.addEventListener("click", togglePlayPause);
   el.btnReplay.addEventListener("click", () => startPlayback(true));
 
@@ -955,6 +974,10 @@
 
   // Keyboard shortcuts
   window.addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && el.downloadOverlay?.classList.contains("open")) {
+      setDownloadModal(false);
+      return;
+    }
     if (e.code === "Space") {
       e.preventDefault();
       togglePlayPause();

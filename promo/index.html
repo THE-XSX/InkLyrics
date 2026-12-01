@@ -34,6 +34,9 @@
             <span class="pill-dot"></span>
             <span id="modeLabel">影片模式</span>
           </button>
+          <button class="hud-pill hud-download" id="btnDownloadOpen" type="button" title="通过 gh-proxy.com 加速下载安装包">
+            <span>⬇ 下载安装</span>
+          </button>
         </div>
       </header>
 
@@ -398,6 +401,7 @@
           <div class="outro-cta-row">
             <button class="cta-primary" id="btnReplay" type="button">↻ 重播宣传片</button>
             <button class="cta-secondary" id="btnPlayInteractive" type="button">✦ 亲手戳一戳右边这台 Kobo</button>
+            <button class="cta-download" id="btnOutroDownload" type="button">⬇ 加速下载</button>
           </div>
           <div class="interactive-dock" id="interactiveDock">
             <span class="dock-label">快速体验：</span>
@@ -433,6 +437,9 @@
             <button class="start-interactive-btn" id="btnStartInteractive" type="button">
               <span>✦ 直接自由交互体验</span>
             </button>
+            <button class="start-download-btn" id="btnStartDownload" type="button">
+              <span>⬇ 下载安装包</span>
+            </button>
           </div>
           <div class="start-hints">
             <span>空格 播放/暂停</span>
@@ -440,6 +447,53 @@
             <span>点击底部时间轴跳转场景</span>
             <span>·</span>
             <span>结尾可交互试玩</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download Modal (Accelerated via gh-proxy.com) -->
+      <div class="download-overlay" id="downloadOverlay" aria-hidden="true">
+        <div class="download-card" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+          <div class="dl-head">
+            <div>
+              <div class="dl-tag">GH-PROXY.COM · 加速下载通道</div>
+              <h3 class="dl-title" id="dlTitle">获取 墨词 InkLyrics</h3>
+            </div>
+            <button class="dl-close" id="btnDownloadClose" type="button" aria-label="关闭下载窗口">✕</button>
+          </div>
+
+          <div class="dl-grid">
+            <div class="dl-item">
+              <div class="dl-item-head">
+                <span class="dl-badge kobo">KOBO 电子书端</span>
+                <code>KoboRoot.tgz</code>
+              </div>
+              <p class="dl-item-desc">通用拖拽安装包（内置 NickelMenu、FBInk 与基础字体）。连接电脑放入 <code>.kobo/</code> 目录后安全弹出重启即可。</p>
+              <div class="dl-item-actions">
+                <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">⚡ 加速下载 KoboRoot.tgz</a>
+                <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
+              </div>
+            </div>
+
+            <div class="dl-item">
+              <div class="dl-item-head">
+                <span class="dl-badge pc">WINDOWS PC 端</span>
+                <code>inklyrics-pc.exe</code>
+              </div>
+              <p class="dl-item-desc">Windows 10/11 系统托盘服务（SMTC 实时监听与网易云 / QQ / LRCLib 歌词同步），首次运行请允许专用网络防火墙。</p>
+              <div class="dl-item-actions">
+                <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">⚡ 加速下载 inklyrics-pc.exe</a>
+                <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="dl-foot">
+            <span>加速代理：<a href="https://gh-proxy.com/" target="_blank" rel="noopener noreferrer">gh-proxy.com</a></span>
+            <div class="dl-foot-links">
+              <a href="https://github.com/THE-XSX/InkLyrics/releases/latest" target="_blank" rel="noopener noreferrer">查看 Release 说明 ↗</a>
+              <a href="https://github.com/THE-XSX/InkLyrics" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+            </div>
           </div>
         </div>
       </div>

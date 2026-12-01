@@ -226,6 +226,21 @@ button {
 
 .hud-actions {
   pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-pill.hud-download {
+  background: rgba(212, 82, 42, 0.22);
+  border-color: rgba(255, 130, 89, 0.42);
+  color: #ffd8ca;
+}
+
+.hud-pill.hud-download:hover {
+  background: rgba(212, 82, 42, 0.42);
+  border-color: rgba(255, 160, 120, 0.72);
+  color: #fff;
 }
 
 .hud-pill {
@@ -1974,7 +1989,8 @@ button {
 
 .outro-cta-row {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -2003,6 +2019,21 @@ button {
 
 .cta-secondary:hover {
   background: rgba(255, 255, 255, 0.15);
+}
+
+.cta-download {
+  padding: 13px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(212, 82, 42, 0.9), rgba(224, 118, 40, 0.9));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.cta-download:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
 }
 
 .interactive-dock {
@@ -2102,6 +2133,7 @@ button {
 }
 
 body.export-mode .start-overlay,
+body.export-mode .download-overlay,
 body.export-mode .player-bar,
 body.export-mode .hud-actions,
 body.export-mode .outro-cta-row,
@@ -2120,7 +2152,7 @@ body.export-mode .caption-overlay {
 
 .start-card {
   text-align: center;
-  max-width: 620px;
+  max-width: 680px;
   padding: 36px 40px;
   border-radius: 24px;
   background: rgba(20, 20, 25, 0.92);
@@ -2197,6 +2229,26 @@ body.export-mode .caption-overlay {
 .start-interactive-btn:hover {
   transform: translateY(-2px);
   background: rgba(255, 255, 255, 0.16);
+}
+
+.start-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: rgba(212, 82, 42, 0.16);
+  border: 1px solid rgba(255, 130, 89, 0.42);
+  color: #ffd8ca;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.start-download-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(212, 82, 42, 0.32);
+  color: #fff;
 }
 
 .start-hints {
@@ -2307,6 +2359,220 @@ body.export-mode .caption-overlay {
   margin-left: 4px;
 }
 
+/* ==================== DOWNLOAD MODAL (GH-PROXY) ==================== */
+.download-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 6, 9, 0.78);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.download-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.download-card {
+  width: 100%;
+  max-width: 780px;
+  padding: 28px 30px 24px;
+  border-radius: 22px;
+  background: rgba(20, 21, 27, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.22s ease;
+}
+
+.download-overlay.open .download-card {
+  transform: translateY(0) scale(1);
+}
+
+.dl-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dl-tag {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--accent-gold);
+  font-family: ui-monospace, Consolas, monospace;
+  margin-bottom: 6px;
+}
+
+.dl-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.dl-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(245, 244, 239, 0.85);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.dl-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.dl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 680px) {
+  .dl-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dl-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dl-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dl-item-head code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: rgba(245, 244, 239, 0.72);
+}
+
+.dl-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.dl-badge.kobo {
+  background: rgba(212, 82, 42, 0.22);
+  color: #ff9a76;
+  border: 1px solid rgba(212, 82, 42, 0.45);
+}
+
+.dl-badge.pc {
+  background: rgba(74, 222, 128, 0.16);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.dl-item-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+}
+
+.dl-item-desc code {
+  font-family: ui-monospace, Consolas, monospace;
+  color: rgba(245, 244, 239, 0.85);
+}
+
+.dl-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dl-btn.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d4522a, #e07628);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(212, 82, 42, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.dl-btn.primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.dl-raw-link {
+  font-size: 12px;
+  color: rgba(245, 244, 239, 0.62);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.dl-raw-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.dl-foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: rgba(245, 244, 239, 0.55);
+}
+
+.dl-foot a {
+  color: rgba(245, 244, 239, 0.82);
+  text-decoration: none;
+}
+
+.dl-foot a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.dl-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 </style>
 </head>
 <body>
@@ -2336,6 +2602,9 @@ body.export-mode .caption-overlay {
           <button class="hud-pill" id="btnModeToggle" type="button" title="切换影片播放与自由交互">
             <span class="pill-dot"></span>
             <span id="modeLabel">影片模式</span>
+          </button>
+          <button class="hud-pill hud-download" id="btnDownloadOpen" type="button" title="通过 gh-proxy.com 加速下载安装包">
+            <span>⬇ 下载安装</span>
           </button>
         </div>
       </header>
@@ -2701,6 +2970,7 @@ body.export-mode .caption-overlay {
           <div class="outro-cta-row">
             <button class="cta-primary" id="btnReplay" type="button">↻ 重播宣传片</button>
             <button class="cta-secondary" id="btnPlayInteractive" type="button">✦ 亲手戳一戳右边这台 Kobo</button>
+            <button class="cta-download" id="btnOutroDownload" type="button">⬇ 加速下载</button>
           </div>
           <div class="interactive-dock" id="interactiveDock">
             <span class="dock-label">快速体验：</span>
@@ -2736,6 +3006,9 @@ body.export-mode .caption-overlay {
             <button class="start-interactive-btn" id="btnStartInteractive" type="button">
               <span>✦ 直接自由交互体验</span>
             </button>
+            <button class="start-download-btn" id="btnStartDownload" type="button">
+              <span>⬇ 下载安装包</span>
+            </button>
           </div>
           <div class="start-hints">
             <span>空格 播放/暂停</span>
@@ -2743,6 +3016,53 @@ body.export-mode .caption-overlay {
             <span>点击底部时间轴跳转场景</span>
             <span>·</span>
             <span>结尾可交互试玩</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download Modal (Accelerated via gh-proxy.com) -->
+      <div class="download-overlay" id="downloadOverlay" aria-hidden="true">
+        <div class="download-card" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+          <div class="dl-head">
+            <div>
+              <div class="dl-tag">GH-PROXY.COM · 加速下载通道</div>
+              <h3 class="dl-title" id="dlTitle">获取 墨词 InkLyrics</h3>
+            </div>
+            <button class="dl-close" id="btnDownloadClose" type="button" aria-label="关闭下载窗口">✕</button>
+          </div>
+
+          <div class="dl-grid">
+            <div class="dl-item">
+              <div class="dl-item-head">
+                <span class="dl-badge kobo">KOBO 电子书端</span>
+                <code>KoboRoot.tgz</code>
+              </div>
+              <p class="dl-item-desc">通用拖拽安装包（内置 NickelMenu、FBInk 与基础字体）。连接电脑放入 <code>.kobo/</code> 目录后安全弹出重启即可。</p>
+              <div class="dl-item-actions">
+                <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">⚡ 加速下载 KoboRoot.tgz</a>
+                <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
+              </div>
+            </div>
+
+            <div class="dl-item">
+              <div class="dl-item-head">
+                <span class="dl-badge pc">WINDOWS PC 端</span>
+                <code>inklyrics-pc.exe</code>
+              </div>
+              <p class="dl-item-desc">Windows 10/11 系统托盘服务（SMTC 实时监听与网易云 / QQ / LRCLib 歌词同步），首次运行请允许专用网络防火墙。</p>
+              <div class="dl-item-actions">
+                <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">⚡ 加速下载 inklyrics-pc.exe</a>
+                <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="dl-foot">
+            <span>加速代理：<a href="https://gh-proxy.com/" target="_blank" rel="noopener noreferrer">gh-proxy.com</a></span>
+            <div class="dl-foot-links">
+              <a href="https://github.com/THE-XSX/InkLyrics/releases/latest" target="_blank" rel="noopener noreferrer">查看 Release 说明 ↗</a>
+              <a href="https://github.com/THE-XSX/InkLyrics" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+            </div>
           </div>
         </div>
       </div>
@@ -2982,6 +3302,11 @@ body.export-mode .caption-overlay {
     startOverlay: document.getElementById("startOverlay"),
     btnStartFilm: document.getElementById("btnStartFilm"),
     btnStartInteractive: document.getElementById("btnStartInteractive"),
+    btnStartDownload: document.getElementById("btnStartDownload"),
+    btnDownloadOpen: document.getElementById("btnDownloadOpen"),
+    btnOutroDownload: document.getElementById("btnOutroDownload"),
+    downloadOverlay: document.getElementById("downloadOverlay"),
+    btnDownloadClose: document.getElementById("btnDownloadClose"),
 
     chaptersRow: document.getElementById("chaptersRow"),
     progressFill: document.getElementById("progressFill"),
@@ -3664,6 +3989,20 @@ body.export-mode .caption-overlay {
   el.btnStartInteractive?.addEventListener("click", () => {
     enterInteractivePlayground("已进入自由交互 · 随便点这台 Kobo！");
   });
+
+  function setDownloadModal(open) {
+    if (!el.downloadOverlay) return;
+    el.downloadOverlay.classList.toggle("open", open);
+    el.downloadOverlay.setAttribute("aria-hidden", open ? "false" : "true");
+  }
+  el.btnDownloadOpen?.addEventListener("click", () => setDownloadModal(true));
+  el.btnStartDownload?.addEventListener("click", () => setDownloadModal(true));
+  el.btnOutroDownload?.addEventListener("click", () => setDownloadModal(true));
+  el.btnDownloadClose?.addEventListener("click", () => setDownloadModal(false));
+  el.downloadOverlay?.addEventListener("click", (e) => {
+    if (e.target === el.downloadOverlay) setDownloadModal(false);
+  });
+
   el.btnPlayPause.addEventListener("click", togglePlayPause);
   el.btnReplay.addEventListener("click", () => startPlayback(true));
 
@@ -3729,6 +4068,10 @@ body.export-mode .caption-overlay {
 
   // Keyboard shortcuts
   window.addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && el.downloadOverlay?.classList.contains("open")) {
+      setDownloadModal(false);
+      return;
+    }
     if (e.code === "Space") {
       e.preventDefault();
       togglePlayPause();

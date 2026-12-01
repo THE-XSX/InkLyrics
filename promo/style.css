@@ -219,6 +219,21 @@ button {
 
 .hud-actions {
   pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-pill.hud-download {
+  background: rgba(212, 82, 42, 0.22);
+  border-color: rgba(255, 130, 89, 0.42);
+  color: #ffd8ca;
+}
+
+.hud-pill.hud-download:hover {
+  background: rgba(212, 82, 42, 0.42);
+  border-color: rgba(255, 160, 120, 0.72);
+  color: #fff;
 }
 
 .hud-pill {
@@ -1967,7 +1982,8 @@ button {
 
 .outro-cta-row {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -1996,6 +2012,21 @@ button {
 
 .cta-secondary:hover {
   background: rgba(255, 255, 255, 0.15);
+}
+
+.cta-download {
+  padding: 13px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(212, 82, 42, 0.9), rgba(224, 118, 40, 0.9));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.cta-download:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
 }
 
 .interactive-dock {
@@ -2095,6 +2126,7 @@ button {
 }
 
 body.export-mode .start-overlay,
+body.export-mode .download-overlay,
 body.export-mode .player-bar,
 body.export-mode .hud-actions,
 body.export-mode .outro-cta-row,
@@ -2113,7 +2145,7 @@ body.export-mode .caption-overlay {
 
 .start-card {
   text-align: center;
-  max-width: 620px;
+  max-width: 680px;
   padding: 36px 40px;
   border-radius: 24px;
   background: rgba(20, 20, 25, 0.92);
@@ -2190,6 +2222,26 @@ body.export-mode .caption-overlay {
 .start-interactive-btn:hover {
   transform: translateY(-2px);
   background: rgba(255, 255, 255, 0.16);
+}
+
+.start-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: rgba(212, 82, 42, 0.16);
+  border: 1px solid rgba(255, 130, 89, 0.42);
+  color: #ffd8ca;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.start-download-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(212, 82, 42, 0.32);
+  color: #fff;
 }
 
 .start-hints {
@@ -2298,4 +2350,218 @@ body.export-mode .caption-overlay {
   color: #e39b24;
   font-weight: 600;
   margin-left: 4px;
+}
+
+/* ==================== DOWNLOAD MODAL (GH-PROXY) ==================== */
+.download-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 6, 9, 0.78);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.download-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.download-card {
+  width: 100%;
+  max-width: 780px;
+  padding: 28px 30px 24px;
+  border-radius: 22px;
+  background: rgba(20, 21, 27, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.22s ease;
+}
+
+.download-overlay.open .download-card {
+  transform: translateY(0) scale(1);
+}
+
+.dl-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dl-tag {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--accent-gold);
+  font-family: ui-monospace, Consolas, monospace;
+  margin-bottom: 6px;
+}
+
+.dl-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.dl-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(245, 244, 239, 0.85);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.dl-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.dl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 680px) {
+  .dl-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dl-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dl-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dl-item-head code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: rgba(245, 244, 239, 0.72);
+}
+
+.dl-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.dl-badge.kobo {
+  background: rgba(212, 82, 42, 0.22);
+  color: #ff9a76;
+  border: 1px solid rgba(212, 82, 42, 0.45);
+}
+
+.dl-badge.pc {
+  background: rgba(74, 222, 128, 0.16);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.dl-item-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+}
+
+.dl-item-desc code {
+  font-family: ui-monospace, Consolas, monospace;
+  color: rgba(245, 244, 239, 0.85);
+}
+
+.dl-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dl-btn.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d4522a, #e07628);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(212, 82, 42, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.dl-btn.primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.dl-raw-link {
+  font-size: 12px;
+  color: rgba(245, 244, 239, 0.62);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.dl-raw-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.dl-foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: rgba(245, 244, 239, 0.55);
+}
+
+.dl-foot a {
+  color: rgba(245, 244, 239, 0.82);
+  text-decoration: none;
+}
+
+.dl-foot a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.dl-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
