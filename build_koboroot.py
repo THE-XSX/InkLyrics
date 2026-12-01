@@ -62,7 +62,7 @@ def build_arm_binary() -> None:
     if Path("D:/Develop/cargo/bin").is_dir():
         env.setdefault("CARGO_HOME", "D:/Develop/cargo")
         env.setdefault("RUSTUP_HOME", "D:/Develop/rustup")
-        env["PATH"] = f"D:/Develop/cargo/bin;{env.get('PATH', '')}"
+        env["PATH"] = f"D:/Develop/cargo/bin{os.pathsep}{env.get('PATH', '')}"
     print("[1/4] Building inklyrics (armv7-unknown-linux-musleabihf release)...")
     subprocess.run(
         ["cargo", "build", "--release", "--target", "armv7-unknown-linux-musleabihf"],

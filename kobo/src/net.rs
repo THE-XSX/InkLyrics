@@ -113,7 +113,7 @@ impl Default for MusicState {
             accent: String::new(),
             prev_line: String::new(),
             prev_time_ms: None,
-            curr_line: "正在连接 Windows 电脑...".to_string(),
+            curr_line: "正在连接电脑...".to_string(),
             curr_trans: String::new(),
             next_lines: Vec::new(),
             next_time_ms: None,

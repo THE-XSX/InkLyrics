@@ -1,0 +1,67 @@
+name: Build macOS Universal
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: Build macOS Universal (.app & .dmg)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (arm64 + x86_64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: pc
+
+      - name: Build MediaRemoteAdapter.framework (Universal)
+        run: |
+          git clone --depth 1 https://github.com/ungive/mediaremote-adapter.git /tmp/mediaremote-adapter
+          cmake -S /tmp/mediaremote-adapter -B /tmp/mediaremote-adapter/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build /tmp/mediaremote-adapter/build --target MediaRemoteAdapter --config Release
+          lipo -info /tmp/mediaremote-adapter/build/MediaRemoteAdapter.framework/MediaRemoteAdapter
+
+      - name: Run Rust unit tests (pc)
+        run: cargo test --manifest-path pc/Cargo.toml
+
+      - name: Build universal inklyrics-pc binary
+        run: |
+          cargo build --manifest-path pc/Cargo.toml --release --target aarch64-apple-darwin
+          cargo build --manifest-path pc/Cargo.toml --release --target x86_64-apple-darwin
+          mkdir -p dist
+          lipo -create \
+            pc/target/aarch64-apple-darwin/release/inklyrics-pc \
+            pc/target/x86_64-apple-darwin/release/inklyrics-pc \
+            -output dist/inklyrics-pc
+          lipo -info dist/inklyrics-pc
+
+      - name: Bundle InkLyrics.app and create DMG
+        run: |
+          chmod +x macos/bundle_macos.sh
+          ./macos/bundle_macos.sh \
+            dist/inklyrics-pc \
+            /tmp/mediaremote-adapter/build/MediaRemoteAdapter.framework \
+            /tmp/mediaremote-adapter/bin/mediaremote-adapter.pl \
+            dist
+
+      - name: Upload InkLyrics-macOS-universal.dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: InkLyrics-macOS-universal
+          path: dist/InkLyrics-macOS-universal.dmg
+          if-no-files-found: error

@@ -382,6 +382,10 @@ impl Fonts {
             "/usr/local/Kobo/fonts/RakutenSans-Regular.ttf",
             "C:\\Windows\\Fonts\\NotoSansSC-VF.ttf",
             "C:\\Windows\\Fonts\\simhei.ttf",
+            "/System/Library/Fonts/PingFang.ttc",
+            "/System/Library/Fonts/STHeiti Medium.ttc",
+            "/System/Library/Fonts/STHeiti Light.ttc",
+            "/System/Library/Fonts/Hiragino Sans GB.ttc",
         ])
         .ok_or_else(|| "无法加载 CJK 字体".to_string())?;
 
@@ -396,6 +400,8 @@ impl Fonts {
             "/mnt/onboard/.adds/koreader/fonts/noto/NotoSans-Bold.ttf",
             "C:\\Windows\\Fonts\\NotoSansSC-VF.ttf",
             "C:\\Windows\\Fonts\\consolab.ttf",
+            "/System/Library/Fonts/Helvetica.ttc",
+            "/System/Library/Fonts/PingFang.ttc",
         ])
         .unwrap_or_else(|| cjk.clone());
 
@@ -403,6 +409,8 @@ impl Fonts {
             "/mnt/onboard/.adds/alpine/fonts/DroidSansMono.ttf",
             "/mnt/onboard/.adds/koreader/fonts/droid/DroidSansMono.ttf",
             "C:\\Windows\\Fonts\\consola.ttf",
+            "/System/Library/Fonts/Menlo.ttc",
+            "/System/Library/Fonts/Monaco.ttf",
         ])
         .unwrap_or_else(|| cjk.clone());
 
@@ -435,6 +443,9 @@ impl Fonts {
                 ("simfang", "仿宋", "C:\\Windows\\Fonts\\simfang.ttf"),
                 ("notoserif", "思源宋体", "C:\\Windows\\Fonts\\NotoSerifSC-VF.ttf"),
                 ("simli", "隶书", "C:\\Windows\\Fonts\\SIMLI.TTF"),
+                ("songti", "宋体", "/System/Library/Fonts/Supplemental/Songti.ttc"),
+                ("kaiti", "楷体", "/System/Library/Fonts/Supplemental/Kaiti.ttc"),
+                ("stheiti", "黑体", "/System/Library/Fonts/STHeiti Light.ttc"),
             ] {
                 if let Some(f) = load_first_font(&[path]) {
                     lyric_fonts.push(FontEntry {
@@ -2625,7 +2636,7 @@ fn render_offline_view(
         let h1_w = c.measure(fonts, FontRole::Bold, 32.0, h1);
         c.draw_text(fonts, FontRole::Bold, 32.0, (ref_w - h1_w) * 0.5, cy - 18.0, h1, th.ink);
 
-        let p = "请在 Windows 运行 inklyrics-pc.exe";
+        let p = "请在电脑端运行 InkLyrics PC";
         let p_w = c.measure(fonts, FontRole::Bold, 18.0, p);
         c.draw_text(fonts, FontRole::Bold, 18.0, (ref_w - p_w) * 0.5, cy + 30.0, p, th.ink2);
 
@@ -2647,7 +2658,7 @@ fn render_offline_view(
 
         let tx = block_x + 180.0;
         c.draw_text(fonts, FontRole::Bold, 32.0, tx, cy - 90.0, "等待连接电脑", th.ink);
-        c.draw_text(fonts, FontRole::Bold, 18.0, tx, cy - 44.0, "请在 Windows 运行 inklyrics-pc.exe", th.ink2);
+        c.draw_text(fonts, FontRole::Bold, 18.0, tx, cy - 44.0, "请在电脑端运行 InkLyrics PC", th.ink2);
         c.draw_text(fonts, FontRole::Mono, 15.5, tx, cy - 8.0, ip_txt, th.ink3);
 
         let bw = 180.0;

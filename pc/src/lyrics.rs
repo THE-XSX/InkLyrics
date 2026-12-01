@@ -144,10 +144,17 @@ impl LyricStore {
             .provider(ureq::tls::TlsProvider::Rustls)
             .root_certs(ureq::tls::RootCerts::WebPki)
             .build();
+        #[cfg(target_os = "macos")]
+        const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) InkLyrics/0.2";
+        #[cfg(target_os = "windows")]
+        const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) InkLyrics/0.2";
+        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        const USER_AGENT: &str = "InkLyrics/0.2";
+
         let cfg = ureq::Agent::config_builder()
             .tls_config(tls)
             .timeout_global(Some(Duration::from_secs(6)))
-            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) InkLyrics/0.2")
+            .user_agent(USER_AGENT)
             .build();
         Self {
             agent: ureq::Agent::new_with_config(cfg),

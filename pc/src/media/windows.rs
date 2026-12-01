@@ -1,6 +1,5 @@
-use image::imageops::FilterType;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
+use crate::artwork::{hash_raw_cover, process_cover_bytes};
+use crate::media::{MediaBackend, MediaCmd, MediaSnapshot};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession,
@@ -10,28 +9,7 @@ use windows::Media::Control::{
 use windows::Storage::Streams::{Buffer, InputStreamOptions};
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 
-#[derive(Debug, Clone)]
-pub struct SmtcSnapshot {
-    pub title: String,
-    pub artist: String,
-    pub album: String,
-    pub app_id: String,
-    pub playing: bool,
-    pub pos_ms: i64,
-    pub dur_ms: i64,
-    pub cover_raw: Option<Vec<u8>>,
-    pub accent: String,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub enum MediaCmd {
-    PlayPause,
-    Next,
-    Prev,
-    Seek(i64),
-}
-
-pub struct SmtcClient {
+pub struct WindowsMediaBackend {
     mgr: GlobalSystemMediaTransportControlsSessionManager,
     last_cover_key: String,
     track_changed_at: Instant,
@@ -42,7 +20,7 @@ pub struct SmtcClient {
     cached_accent: String,
 }
 
-impl SmtcClient {
+impl WindowsMediaBackend {
     pub fn new() -> Result<Self, String> {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
@@ -82,8 +60,10 @@ impl SmtcClient {
         }
         self.mgr.GetCurrentSession().ok()
     }
+}
 
-    pub fn send_cmd(&self, cmd: MediaCmd) -> bool {
+impl MediaBackend for WindowsMediaBackend {
+    fn send_cmd(&self, cmd: MediaCmd) -> bool {
         let Some(session) = self.pick_session() else {
             return false;
         };
@@ -99,7 +79,7 @@ impl SmtcClient {
         false
     }
 
-    pub fn poll(&mut self) -> Option<SmtcSnapshot> {
+    fn poll(&mut self) -> Option<MediaSnapshot> {
         let session = self.pick_session()?;
         let app_id = session
             .SourceAppUserModelId()
@@ -166,22 +146,21 @@ impl SmtcClient {
         if should_poll_thumb {
             self.last_thumb_poll = Instant::now();
             if let Some(raw_bytes) = read_thumbnail_raw_bytes(&props) {
-                let raw_hash = hash_raw(&raw_bytes);
+                let raw_hash = hash_raw_cover(&raw_bytes);
                 let is_stale_prev = self.prev_track_raw_hash != 0
                     && raw_hash == self.prev_track_raw_hash
                     && self.track_changed_at.elapsed() < Duration::from_millis(2000);
                 if !is_stale_prev && raw_hash != self.cached_raw_hash {
-                    if let Ok(img) = image::load_from_memory(&raw_bytes) {
-                        self.cached_accent = extract_kaleido_accent(&img);
-                        let rgb = img.resize_to_fill(410, 410, FilterType::Triangle).to_rgb8();
-                        self.cached_cover = Some(rgb.into_raw());
-                        self.cached_raw_hash = raw_hash;
+                    if let Some(processed) = process_cover_bytes(&raw_bytes) {
+                        self.cached_accent = processed.accent;
+                        self.cached_cover = Some(processed.rgb_410);
+                        self.cached_raw_hash = processed.raw_hash;
                     }
                 }
             }
         }
 
-        Some(SmtcSnapshot {
+        Some(MediaSnapshot {
             title,
             artist,
             album,
@@ -202,108 +181,6 @@ fn unix_to_filetime_100ns() -> i64 {
         .unwrap_or(0);
     // Offset between 1601-01-01 and 1970-01-01 in 100ns units: 116_444_736_000_000_000
     116_444_736_000_000_000 + (unix_ns / 100)
-}
-
-fn rgb_to_hsl(r: u8, g: u8, b: u8) -> (f32, f32, f32) {
-    let rf = r as f32 / 255.0;
-    let gf = g as f32 / 255.0;
-    let bf = b as f32 / 255.0;
-    let max = rf.max(gf).max(bf);
-    let min = rf.min(gf).min(bf);
-    let l = (max + min) * 0.5;
-    let d = max - min;
-    if d < 1e-5 {
-        return (0.0, 0.0, l);
-    }
-    let s = if l > 0.5 {
-        d / (2.0 - max - min)
-    } else {
-        d / (max + min)
-    };
-    let h = if (max - rf).abs() < 1e-5 {
-        ((gf - bf) / d + if gf < bf { 6.0 } else { 0.0 }) * 60.0
-    } else if (max - gf).abs() < 1e-5 {
-        ((bf - rf) / d + 2.0) * 60.0
-    } else {
-        ((rf - gf) / d + 4.0) * 60.0
-    };
-    (h.rem_euclid(360.0), s, l)
-}
-
-fn extract_kaleido_accent(img: &image::DynamicImage) -> String {
-    // Step 1: Shrink to 32x32 and filter invalid (too dark / too light / gray) pixels
-    let thumb = img.resize_exact(32, 32, FilterType::Triangle).to_rgb8();
-    let total_px = 32 * 32;
-    let mut valid_count = 0usize;
-
-    // Step 2: 36 hue buckets (10 deg each), weighted by S^2
-    let mut bucket_weight = [0.0f32; 36];
-    let mut bucket_sin = [0.0f32; 36];
-    let mut bucket_cos = [0.0f32; 36];
-
-    for px in thumb.pixels() {
-        let (h, s, l) = rgb_to_hsl(px[0], px[1], px[2]);
-        if l < 0.15 || l > 0.85 || s < 0.20 {
-            continue;
-        }
-        valid_count += 1;
-        let w = s * s;
-        let idx = ((h / 10.0).floor() as usize).min(35);
-        let rad = h.to_radians();
-        bucket_weight[idx] += w;
-        bucket_sin[idx] += w * rad.sin();
-        bucket_cos[idx] += w * rad.cos();
-    }
-
-    // Fallback for monochrome / B&W covers (< 5% colored pixels)
-    if valid_count * 20 < total_px {
-        return "#000000".to_string();
-    }
-
-    let mut best_idx = 0usize;
-    let mut best_w = -1.0f32;
-    for i in 0..36 {
-        if bucket_weight[i] > best_w {
-            best_w = bucket_weight[i];
-            best_idx = i;
-        }
-    }
-
-    let mean_h = bucket_sin[best_idx]
-        .atan2(bucket_cos[best_idx])
-        .to_degrees()
-        .rem_euclid(360.0);
-
-    // Step 3 (Strategy B): Snap to Kaleido 3 calibrated matte print palette
-    const PALETTE: &[(f32, &str)] = &[
-        (2.0, "#B8292F"),   // 砖红
-        (15.0, "#C8461E"),  // 焦糖橘红
-        (34.0, "#B56214"),  // 赭石焦糖（避开亮黄）
-        (95.0, "#527A1E"),  // 橄榄苔绿
-        (172.0, "#0D6E63"), // 深松石墨绿
-        (200.0, "#12638A"), // 孔雀青蓝
-        (220.0, "#1B49A8"), // 深普鲁士钴蓝
-        (268.0, "#563096"), // 靛青绛紫
-        (325.0, "#9E2563"), // 梅子洋红
-    ];
-
-    let mut best_hex = "#000000";
-    let mut best_dist = 999.0f32;
-    for &(ph, hex) in PALETTE {
-        let diff = (mean_h - ph).abs();
-        let dist = diff.min(360.0 - diff);
-        if dist < best_dist {
-            best_dist = dist;
-            best_hex = hex;
-        }
-    }
-    best_hex.to_string()
-}
-
-fn hash_raw(bytes: &[u8]) -> u64 {
-    let mut h = DefaultHasher::new();
-    bytes.hash(&mut h);
-    h.finish().max(1)
 }
 
 fn read_thumbnail_raw_bytes(

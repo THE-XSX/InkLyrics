@@ -1,12 +1,13 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod artwork;
 mod lyrics;
-mod smtc;
+mod media;
 mod tray;
 
 use lyrics::{active_window, LyricStore, ParsedLyrics};
+use media::{MediaBackend, MediaCmd};
 use serde::Serialize;
-use smtc::{MediaCmd, SmtcClient};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::io::{BufRead, BufReader, Write};
@@ -64,7 +65,7 @@ impl Default for MusicState {
             accent: "#000000".to_string(),
             prev_line: String::new(),
             prev_time_ms: None,
-            curr_line: "等待 Windows 播放音乐...".to_string(),
+            curr_line: "等待电脑播放音乐...".to_string(),
             curr_trans: String::new(),
             next_lines: Vec::new(),
             next_time_ms: None,
@@ -246,10 +247,10 @@ fn parse_query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
 
 fn handle_control_msg(
     msg: ControlMsg,
-    smtc: &SmtcClient,
+    backend: &dyn MediaBackend,
     fallback_pos_ms: &mut i64,
     fallback_tick: &mut Instant,
-    shared_smtc: &(Mutex<Shared>, Condvar),
+    shared_media: &(Mutex<Shared>, Condvar),
 ) -> bool {
     match msg {
         ControlMsg::Media(c) => {
@@ -257,11 +258,11 @@ fn handle_control_msg(
                 *fallback_pos_ms = ms.max(0);
                 *fallback_tick = Instant::now();
             }
-            let _ = smtc.send_cmd(c);
+            let _ = backend.send_cmd(c);
             true
         }
         ControlMsg::OffsetDelta(d) => {
-            let mut g = shared_smtc.0.lock().unwrap();
+            let mut g = shared_media.0.lock().unwrap();
             g.offset_ms = (g.offset_ms + d).clamp(-15_000, 15_000);
             false
         }
@@ -272,11 +273,11 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--check") {
         tray::attach_parent_console();
-        let mut smtc = SmtcClient::new().expect("SMTC init");
+        let mut backend = media::create_backend().expect("Media backend init");
         let mut store = LyricStore::new();
-        match smtc.poll() {
+        match backend.poll() {
             Some(s) => {
-                println!("SMTC: {} - {} (app={}, playing={}, pos={}ms/{}ms, cover={})",
+                println!("MEDIA: {} - {} (app={}, playing={}, pos={}ms/{}ms, cover={})",
                     s.title, s.artist, s.app_id, s.playing, s.pos_ms, s.dur_ms, s.cover_raw.is_some());
                 let lyr = store.get_or_fetch(&s.title, &s.artist, s.dur_ms);
                 let win = active_window(&lyr, s.pos_ms);
@@ -285,8 +286,9 @@ fn main() {
                 println!("  curr: {} ({})", win.curr_line, win.curr_trans);
                 println!("  next: {:?} ({:?})", win.next_lines, win.next_time_ms);
             }
-            None => println!("SMTC initialized OK (no active media playing right now)"),
+            None => println!("Media backend initialized OK (no active media playing right now)"),
         }
+        media::shutdown();
         return;
     }
     if let Some(pos) = args.iter().position(|a| a == "--test-lyrics") {
@@ -346,13 +348,13 @@ fn main() {
     // UDP discovery thread
     std::thread::spawn(run_udp_discovery);
 
-    // SMTC polling & control thread
-    let shared_smtc = shared.clone();
+    // Media polling & control thread
+    let shared_media = shared.clone();
     std::thread::spawn(move || {
-        let mut smtc = match SmtcClient::new() {
+        let mut backend = match media::create_backend() {
             Ok(c) => c,
             Err(e) => {
-                eprintln!("[SMTC] Init error: {}", e);
+                eprintln!("[Media] Init error: {}", e);
                 return;
             }
         };
@@ -373,7 +375,6 @@ fn main() {
         let mut last_notified_dur: i64 = -1;
         let mut last_notify_time = Instant::now();
 
-        // 在 loop 前增加：
         let mut fast_polls_left: u8 = 0;
 
         loop {
@@ -381,14 +382,14 @@ fn main() {
             while let Ok(msg) = cmd_rx.try_recv() {
                 sent_media_cmd |= handle_control_msg(
                     msg,
-                    &smtc,
+                    backend.as_ref(),
                     &mut fallback_pos_ms,
                     &mut fallback_tick,
-                    &shared_smtc,
+                    &shared_media,
                 );
             }
             if sent_media_cmd {
-                // 给播放器留 25ms 更新 SMTC 状态，并在接下来几轮高频轮询
+                // 给播放器留 25ms 更新媒体会话状态，并在接下来几轮高频轮询
                 std::thread::sleep(Duration::from_millis(25));
                 fast_polls_left = 5;
             }
@@ -399,8 +400,8 @@ fn main() {
                 }
             }
 
-            let snap = smtc.poll();
-            let (lock, cv) = &*shared_smtc;
+            let snap = backend.poll();
+            let (lock, cv) = &*shared_media;
             let mut g = lock.lock().unwrap();
 
             if let Some(s) = snap {
@@ -542,18 +543,18 @@ fn main() {
                 Ok(first_msg) => {
                     let mut media = handle_control_msg(
                         first_msg,
-                        &smtc,
+                        backend.as_ref(),
                         &mut fallback_pos_ms,
                         &mut fallback_tick,
-                        &shared_smtc,
+                        &shared_media,
                     );
                     while let Ok(m) = cmd_rx.try_recv() {
                         media |= handle_control_msg(
                             m,
-                            &smtc,
+                            backend.as_ref(),
                             &mut fallback_pos_ms,
                             &mut fallback_tick,
-                            &shared_smtc,
+                            &shared_media,
                         );
                     }
                     if media {
@@ -577,4 +578,5 @@ fn main() {
     });
 
     tray::run_tray_loop(HTTP_PORT, tray_status);
+    media::shutdown();
 }

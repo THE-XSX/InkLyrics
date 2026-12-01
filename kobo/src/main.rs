@@ -1080,6 +1080,6 @@ fn main() {
 
     #[cfg(not(target_os = "linux"))]
     {
-        eprintln!("Run with --dump-ui <dir> on Windows to preview screens.");
+        eprintln!("Run with --dump-ui <dir> on desktop to preview screens.");
     }
 }

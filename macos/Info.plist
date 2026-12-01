@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>zh_CN</string>
+    <key>CFBundleExecutable</key>
+    <string>inklyrics-pc</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.inklyrics.pc</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>InkLyrics</string>
+    <key>CFBundleDisplayName</key>
+    <string>墨词 InkLyrics</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.2.0</string>
+    <key>CFBundleVersion</key>
+    <string>0.2.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>墨词需要在局域网内接收 Kobo 设备的发现广播（UDP 18924）并提供歌词与封面同步服务（HTTP 18923）。</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>墨词需要通过 Apple Events 读取当前播放器（如 Apple Music 或 Spotify）的曲目信息并响应 Kobo 端的播放控制。</string>
+</dict>
+</plist>
