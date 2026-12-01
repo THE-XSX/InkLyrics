@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    uses: ./.github/workflows/build-macos.yml
+
+  windows:
+    uses: ./.github/workflows/build-windows.yml
+
+  kobo:
+    uses: ./.github/workflows/build-kobo.yml
+
+  release:
+    name: Publish GitHub Release
+    needs: [macos, windows, kobo]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/InkLyrics-macOS-universal.dmg
+            release-assets/inklyrics-pc.exe
+            release-assets/KoboRoot.tgz
+            release-assets/InkLyrics-lite.zip

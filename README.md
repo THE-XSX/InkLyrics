@@ -100,7 +100,10 @@ InkLyrics/
 │   ├── Info.plist       # App Bundle 元信息与本地网络/自动化权限声明
 │   └── bundle_macos.sh  # 组装 InkLyrics.app、Ad-hoc 签名并生成 Universal DMG
 ├── .github/workflows/
-│   └── build-macos.yml  # GitHub Actions macOS Universal (arm64 + x86_64) 自动打包流程
+│   ├── build-macos.yml  # GitHub Actions macOS Universal (arm64 + x86_64) 自动打包流程
+│   ├── build-windows.yml # GitHub Actions Windows x64 自动编译与测试流程
+│   ├── build-kobo.yml   # GitHub Actions Kobo ARMv7 自动打包流程
+│   └── release.yml      # 推送 v* 标签时自动构建三端产物并发布 GitHub Release
 ├── docs/                # 单文件在线交互宣传片 (index.html) 与 README 截图 (images/)
 │   ├── index.html       # 合并打包的单文件宣传片 & Kobo 模拟器（支持 htmlpreview / GitHub Pages）
 │   └── images/          # 宣传片关键画面与 --dump-ui 实机渲染截图
@@ -167,7 +170,9 @@ cargo build --release
 
 ### 构建与打包 macOS 端（Universal）
 
-仓库内置 `.github/workflows/build-macos.yml`，可在 GitHub Actions `macos-latest` 上自动拉取编译 `mediaremote-adapter`、交叉构建 `aarch64-apple-darwin` + `x86_64-apple-darwin` 通用二进制并产出 `InkLyrics-macOS-universal.dmg`。
+仓库内置 `.github/workflows/build-macos.yml`、`.github/workflows/build-windows.yml`、`.github/workflows/build-kobo.yml` 与 `.github/workflows/release.yml`：
+- 推送到 `main` 分支或手动触发时，自动构建并上传 macOS Universal DMG、Windows `inklyrics-pc.exe` 与 Kobo 安装包 Artifact。
+- 推送 `v*` 标签（如 `git tag v0.2.1 && git push origin v0.2.1`）时，自动汇总三端产物并创建 GitHub Release。
 
 若在本地 macOS 机器上打包，可参考工作流编译 `MediaRemoteAdapter.framework` 后执行：
 

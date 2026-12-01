@@ -1,0 +1,47 @@
+name: Build Windows x64
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (inklyrics-pc.exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: pc
+
+      - name: Check & test pc
+        run: |
+          cargo check --manifest-path pc/Cargo.toml --all-targets
+          cargo test --manifest-path pc/Cargo.toml
+
+      - name: Check kobo desktop build
+        run: cargo check --manifest-path kobo/Cargo.toml
+
+      - name: Build release inklyrics-pc.exe
+        shell: pwsh
+        run: |
+          cargo build --manifest-path pc/Cargo.toml --release
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -Force pc/target/release/inklyrics-pc.exe dist/inklyrics-pc.exe
+
+      - name: Upload inklyrics-pc.exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: InkLyrics-Windows-x64
+          path: dist/inklyrics-pc.exe
+          if-no-files-found: error
