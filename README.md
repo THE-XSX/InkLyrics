@@ -11,7 +11,6 @@ PC 端通过 Windows SMTC（System Media Transport Controls）实时监听当前
 点击下方链接即可在浏览器中直接打开 **墨词 InkLyrics 交互宣传片 & 桌面模拟器**（支持自动播放 7 幕功能宣传片，也可点击「✦ 直接自由交互体验」或在网页中戳封面、点歌词、按物理翻页键切歌、切换彩墨/黑白/暗夜/Zen 与横竖屏）：
 
 - 🌐 **网页在线交互（即点即开）**：[点击进入 InkLyrics 交互宣传片](https://htmlpreview.github.io/?https://github.com/THE-XSX/InkLyrics/blob/main/docs/index.html)
-- 🎛️ **本地直接打开**：打开 [docs/index.html](docs/index.html)（单文件打包版）或 [promo/index.html](promo/index.html) 播放宣传片，或以 `?interactive=1` 直接进入自由交互模式。
 
 | 局域网 SMTC 实时同步 | 指尖戳词跳转 · 350ms 提前量 |
 | :---: | :---: |
@@ -52,30 +51,6 @@ PC 端通过 Windows SMTC（System Media Transport Controls）实时监听当前
 </details>
 
 ---
-
-### 局域网同步与控制时序
-
-```mermaid
-sequenceDiagram
-    participant Kobo as Kobo 电纸书 (inklyrics)
-    participant PC as Windows PC (inklyrics-pc.exe)
-    participant SMTC as Windows SMTC & 歌词源
-
-    Kobo->>PC: UDP 广播 :18924 (INKLYRICS_DISCOVER)
-    PC-->>Kobo: UDP 应答 (INKLYRICS_HERE:18923)
-    Kobo->>PC: GET /state (获取初始曲目与歌词状态)
-    loop 低功耗实时同步
-        Kobo->>PC: GET /wait?seq=N (HTTP 长轮询)
-        SMTC-->>PC: 曲目/进度/播放状态变化
-        PC-->>Kobo: 返回最新 MusicState (JSON)
-        opt 专辑封面更新
-            Kobo->>PC: GET /cover (获取缩放后的封面像素)
-        end
-        Note over Kobo: tiny-skia 离屏绘制 -> FBInk 局部刷新 /dev/fb0
-    end
-    Kobo->>PC: GET /cmd?act=play_pause|next|prev|seek
-    PC->>SMTC: 下发系统媒体控制指令
-```
 
 ## 主要特性
 
