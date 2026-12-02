@@ -476,6 +476,7 @@ fn run_device_app(fonts: Arc<Fonts>) {
 
         std::thread::spawn(move || {
             let (lock, cv) = &*sig_r;
+            let mut lyric_partial_count: u32 = 0;
             loop {
                 let flags = {
                     let mut fg = lock.lock().unwrap();
@@ -523,8 +524,11 @@ fn run_device_app(fonts: Arc<Fonts>) {
 
                 if flags.full {
                     write_framebuffer(&pm, &fb, rot_steps, flags.flash);
+                    if flags.flash {
+                        lyric_partial_count = 0;
+                    }
                 } else {
-                    let wave = if ui.display_mode == DisplayMode::Color {
+                    let ctrl_wave = if ui.display_mode == DisplayMode::Color {
                         WaveMode::PartialColor
                     } else {
                         WaveMode::PartialFast
@@ -532,20 +536,32 @@ fn run_device_app(fonts: Arc<Fonts>) {
                     let mut rects = Vec::with_capacity(4);
                     if flags.lyrics {
                         if let Some((t, l, w, h)) = lyrics_rect {
-                            rects.push((t, l, w, h, wave));
+                            let flash_every = match ui.display_mode {
+                                DisplayMode::Dark => 6,
+                                DisplayMode::Color => 8,
+                                DisplayMode::Bw => 12,
+                            };
+                            lyric_partial_count = lyric_partial_count.saturating_add(1);
+                            let lyric_wave = if lyric_partial_count >= flash_every {
+                                lyric_partial_count = 0;
+                                WaveMode::PartialLyricFlash
+                            } else {
+                                WaveMode::PartialLyric
+                            };
+                            rects.push((t, l, w, h, lyric_wave));
                         }
                     }
                     if flags.progress {
                         if let Some((t, l, w, h)) = progress_rect {
-                            rects.push((t, l, w, h, wave));
+                            rects.push((t, l, w, h, ctrl_wave));
                         }
                         if let Some((t, l, w, h)) = zen_time_rect {
-                            rects.push((t, l, w, h, wave));
+                            rects.push((t, l, w, h, ctrl_wave));
                         }
                     }
                     if flags.play_btn {
                         if let Some((t, l, w, h)) = play_btn_rect {
-                            rects.push((t, l, w, h, wave));
+                            rects.push((t, l, w, h, ctrl_wave));
                         }
                     }
                     if !rects.is_empty() {
@@ -842,14 +858,14 @@ fn run_device_app(fonts: Arc<Fonts>) {
                     g.ui.display_mode = next;
                     g.save_prefs();
                     g.set_toast(next.toast_label());
-                    request_render(&render_signal, DirtyFlags::full(false));
+                    request_render(&render_signal, DirtyFlags::full(true));
                 }
                 HitAction::SetDisplayMode(m) => {
                     if g.ui.display_mode != m {
                         g.ui.display_mode = m;
                         g.save_prefs();
                         g.set_toast(m.toast_label());
-                        request_render(&render_signal, DirtyFlags::full(false));
+                        request_render(&render_signal, DirtyFlags::full(true));
                     }
                 }
                 HitAction::ToggleCover => {

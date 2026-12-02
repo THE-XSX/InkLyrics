@@ -779,46 +779,46 @@ impl Theme {
                 let accent = parse_hex_rgb(track_accent_hex).unwrap_or(Rgb(0, 0, 0));
                 Self {
                     mode,
-                    bg: Rgb(242, 241, 236),
+                    bg: Rgb(255, 255, 255),
                     ink: Rgb(0, 0, 0),
-                    ink2: Rgb(58, 58, 60),
-                    ink3: Rgb(88, 88, 92),
-                    ink4: Rgb(118, 118, 122),
-                    fill: Rgb(228, 226, 218),
-                    track: Rgb(212, 209, 199),
-                    line: Rgb(207, 203, 192),
+                    ink2: Rgb(51, 51, 51),
+                    ink3: Rgb(85, 85, 85),
+                    ink4: Rgb(119, 119, 119),
+                    fill: Rgb(238, 238, 238),
+                    track: Rgb(221, 221, 221),
+                    line: Rgb(204, 204, 204),
                     accent,
                     accent_fg: Rgb(255, 255, 255),
-                    art_border: Rgb(198, 197, 192),
+                    art_border: Rgb(187, 187, 187),
                 }
             }
             DisplayMode::Bw => Self {
                 mode,
                 bg: Rgb(255, 255, 255),
                 ink: Rgb(0, 0, 0),
-                ink2: Rgb(58, 58, 60),
-                ink3: Rgb(88, 88, 92),
-                ink4: Rgb(118, 118, 122),
-                fill: Rgb(239, 239, 242),
-                track: Rgb(216, 216, 223),
-                line: Rgb(221, 221, 227),
+                ink2: Rgb(51, 51, 51),
+                ink3: Rgb(85, 85, 85),
+                ink4: Rgb(119, 119, 119),
+                fill: Rgb(238, 238, 238),
+                track: Rgb(221, 221, 221),
+                line: Rgb(204, 204, 204),
                 accent: Rgb(0, 0, 0),
                 accent_fg: Rgb(255, 255, 255),
-                art_border: Rgb(209, 209, 209),
+                art_border: Rgb(187, 187, 187),
             },
             DisplayMode::Dark => Self {
                 mode,
                 bg: Rgb(0, 0, 0),
                 ink: Rgb(255, 255, 255),
-                ink2: Rgb(212, 212, 216),
-                ink3: Rgb(161, 161, 170),
-                ink4: Rgb(113, 113, 122),
-                fill: Rgb(28, 28, 31),
-                track: Rgb(50, 50, 56),
-                line: Rgb(44, 44, 50),
+                ink2: Rgb(221, 221, 221),
+                ink3: Rgb(170, 170, 170),
+                ink4: Rgb(136, 136, 136),
+                fill: Rgb(34, 34, 34),
+                track: Rgb(68, 68, 68),
+                line: Rgb(51, 51, 51),
                 accent: Rgb(255, 255, 255),
                 accent_fg: Rgb(0, 0, 0),
-                art_border: Rgb(61, 61, 61),
+                art_border: Rgb(68, 68, 68),
             },
         }
     }
@@ -1092,17 +1092,19 @@ fn pick_glyph<'a>(fonts: &'a Fonts, role: FontRole<'a>, ch: char) -> (&'a FontAr
                 (&fonts.cjk, fonts.cjk.glyph_id(ch))
             }
         }
-        FontRole::Lyric(None, _) => {
-            if ch.is_ascii() {
-                let g = fonts.latin_bold.glyph_id(ch);
-                if g.0 != 0 || ch == ' ' {
-                    return (&fonts.latin_bold, g);
+        FontRole::Lyric(None, subtle_bold) => {
+            if subtle_bold {
+                if ch.is_ascii() {
+                    let g = fonts.latin_bold.glyph_id(ch);
+                    if g.0 != 0 || ch == ' ' {
+                        return (&fonts.latin_bold, g);
+                    }
                 }
-            }
-            if let Some(ref cb) = fonts.cjk_bold {
-                let g = cb.glyph_id(ch);
-                if g.0 != 0 || ch == ' ' {
-                    return (cb, g);
+                if let Some(ref cb) = fonts.cjk_bold {
+                    let g = cb.glyph_id(ch);
+                    if g.0 != 0 || ch == ' ' {
+                        return (cb, g);
+                    }
                 }
             }
             (&fonts.cjk, fonts.cjk.glyph_id(ch))
@@ -1161,6 +1163,19 @@ fn measure_text_raw(fonts: &Fonts, role: FontRole, size: f32, text: &str) -> f32
     x
 }
 
+#[inline]
+fn eink_sharpen_cov(cov: f32) -> f32 {
+    // 截断微弱羽化边缘 (<0.14) 防止墨水屏灰雾残影；拉实笔画核心 (>=0.72 -> 1.0)；中间过渡区用 smoothstep 增强锐度
+    if cov < 0.14 {
+        0.0
+    } else if cov >= 0.72 {
+        1.0
+    } else {
+        let t = (cov - 0.14) / (0.72 - 0.14);
+        t * t * (3.0 - 2.0 * t)
+    }
+}
+
 fn draw_text_raw(
     pm: &mut Pixmap,
     fonts: &Fonts,
@@ -1176,9 +1191,15 @@ fn draw_text_raw(
         FontRole::Bold => fonts.cjk_bold.as_ref().unwrap_or(&fonts.cjk),
         FontRole::Mono => &fonts.mono,
         FontRole::Lyric(Some(custom), _) => custom,
-        FontRole::Lyric(None, _) => fonts.cjk_bold.as_ref().unwrap_or(&fonts.cjk),
+        FontRole::Lyric(None, subtle_bold) => {
+            if subtle_bold {
+                fonts.cjk_bold.as_ref().unwrap_or(&fonts.cjk)
+            } else {
+                &fonts.cjk
+            }
+        }
     };
-    let baseline = top_y + ref_font.as_scaled(scale).ascent();
+    let baseline = (top_y + ref_font.as_scaled(scale).ascent()).round();
 
     let pw = pm.width() as i32;
     let ph = pm.height() as i32;
@@ -1187,6 +1208,7 @@ fn draw_text_raw(
     let mut cursor_x = x;
     let mut prev: Option<(*const FontArc, ab_glyph::GlyphId)> = None;
     let (use_faux, faux_dx, faux_alpha) = faux_params(fonts, role, size);
+    let mut glyph_buf: Vec<f32> = Vec::new();
 
     for ch in text.chars() {
         let (f_ref, gid) = pick_glyph(fonts, role, ch);
@@ -1198,21 +1220,24 @@ fn draw_text_raw(
             }
         }
         let adv = scaled.h_advance(gid);
-        let is_faux = use_faux && (!ch.is_ascii() || matches!(role, FontRole::Lyric(Some(_), _))) && ch != ' ';
+        let is_faux =
+            use_faux && (!ch.is_ascii() || matches!(role, FontRole::Lyric(Some(_), _))) && ch != ' ';
+        let snapped_x = cursor_x.round();
 
-        let passes = if is_faux { 2 } else { 1 };
-        for pass in 0..passes {
-            let ox_shift = if pass == 1 { faux_dx } else { 0.0 };
-            let glyph = gid.with_scale_and_position(scale, ab_glyph::point(cursor_x + ox_shift, baseline));
+        if !is_faux {
+            let glyph = gid.with_scale_and_position(scale, ab_glyph::point(snapped_x, baseline));
             if let Some(outlined) = f_ref.outline_glyph(glyph) {
                 let bounds = outlined.px_bounds();
                 let ox = bounds.min.x.floor() as i32;
                 let oy = bounds.min.y.floor() as i32;
-                outlined.draw(|gx, gy, cov| {
+                outlined.draw(|gx, gy, raw_cov| {
+                    let cov = eink_sharpen_cov(raw_cov);
+                    if cov <= 0.0 {
+                        return;
+                    }
                     let px = ox + gx as i32;
                     let py = oy + gy as i32;
-                    if px >= 0 && px < pw && py >= 0 && py < ph && cov > 0.02 {
-                        let cov = if pass == 1 { cov * faux_alpha } else { cov };
+                    if px >= 0 && px < pw && py >= 0 && py < ph {
                         let inv = 1.0 - cov;
                         let idx = ((py * pw + px) * 4) as usize;
                         data[idx] = ((data[idx] as f32) * inv + (col.0 as f32) * cov)
@@ -1227,6 +1252,97 @@ fn draw_text_raw(
                         data[idx + 3] = 255;
                     }
                 });
+            }
+        } else {
+            // 单字缓冲合并伪粗体：两次轮廓取 max 合并为单一干净轮廓，避免二次叠加产生重影与灰边
+            let g0 = gid.with_scale_and_position(scale, ab_glyph::point(snapped_x, baseline));
+            let g1 = gid.with_scale_and_position(scale, ab_glyph::point(snapped_x + faux_dx, baseline));
+            let o0 = f_ref.outline_glyph(g0);
+            let o1 = f_ref.outline_glyph(g1);
+            if let Some(ref out0) = o0 {
+                let b0 = out0.px_bounds();
+                let (min_x, min_y, max_x, max_y) = if let Some(ref out1) = o1 {
+                    let b1 = out1.px_bounds();
+                    (
+                        b0.min.x.min(b1.min.x).floor() as i32,
+                        b0.min.y.min(b1.min.y).floor() as i32,
+                        b0.max.x.max(b1.max.x).ceil() as i32,
+                        b0.max.y.max(b1.max.y).ceil() as i32,
+                    )
+                } else {
+                    (
+                        b0.min.x.floor() as i32,
+                        b0.min.y.floor() as i32,
+                        b0.max.x.ceil() as i32,
+                        b0.max.y.ceil() as i32,
+                    )
+                };
+                let bw = (max_x - min_x).max(0) as usize;
+                let bh = (max_y - min_y).max(0) as usize;
+                if bw > 0 && bh > 0 {
+                    glyph_buf.clear();
+                    glyph_buf.resize(bw * bh, 0.0);
+
+                    let ox0 = b0.min.x.floor() as i32 - min_x;
+                    let oy0 = b0.min.y.floor() as i32 - min_y;
+                    out0.draw(|gx, gy, cov| {
+                        let bx = ox0 + gx as i32;
+                        let by = oy0 + gy as i32;
+                        if bx >= 0 && (bx as usize) < bw && by >= 0 && (by as usize) < bh {
+                            let bi = (by as usize) * bw + (bx as usize);
+                            if cov > glyph_buf[bi] {
+                                glyph_buf[bi] = cov;
+                            }
+                        }
+                    });
+
+                    if let Some(ref out1) = o1 {
+                        let b1 = out1.px_bounds();
+                        let ox1 = b1.min.x.floor() as i32 - min_x;
+                        let oy1 = b1.min.y.floor() as i32 - min_y;
+                        let boost = faux_alpha.max(0.92);
+                        out1.draw(|gx, gy, cov| {
+                            let bx = ox1 + gx as i32;
+                            let by = oy1 + gy as i32;
+                            if bx >= 0 && (bx as usize) < bw && by >= 0 && (by as usize) < bh {
+                                let bi = (by as usize) * bw + (bx as usize);
+                                let c = (cov * boost).min(1.0);
+                                if c > glyph_buf[bi] {
+                                    glyph_buf[bi] = c;
+                                }
+                            }
+                        });
+                    }
+
+                    for by in 0..bh {
+                        let py = min_y + by as i32;
+                        if py < 0 || py >= ph {
+                            continue;
+                        }
+                        for bx in 0..bw {
+                            let px = min_x + bx as i32;
+                            if px < 0 || px >= pw {
+                                continue;
+                            }
+                            let cov = eink_sharpen_cov(glyph_buf[by * bw + bx]);
+                            if cov <= 0.0 {
+                                continue;
+                            }
+                            let inv = 1.0 - cov;
+                            let idx = ((py * pw + px) * 4) as usize;
+                            data[idx] = ((data[idx] as f32) * inv + (col.0 as f32) * cov)
+                                .round()
+                                .clamp(0.0, 255.0) as u8;
+                            data[idx + 1] = ((data[idx + 1] as f32) * inv + (col.1 as f32) * cov)
+                                .round()
+                                .clamp(0.0, 255.0) as u8;
+                            data[idx + 2] = ((data[idx + 2] as f32) * inv + (col.2 as f32) * cov)
+                                .round()
+                                .clamp(0.0, 255.0) as u8;
+                            data[idx + 3] = 255;
+                        }
+                    }
+                }
             }
         }
 
@@ -3103,10 +3219,12 @@ fn run_fbink(args: &[&str]) {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code)]
 pub enum WaveMode {
-    FullFlash,    // 全刷去残影（唯一保留 -w 的模式）
-    Full,         // 常规全屏更新（GC16，不阻塞等待）
-    PartialColor, // 彩墨局部更新（GL16，保色彩和灰阶，比 GC16 快且不闪）
-    PartialFast,  // 黑白/暗夜局部更新（DU + ORDERED，约 200ms）
+    FullFlash,         // 全刷去残影（GC16 + -f + -w）
+    Full,              // 常规全屏更新（GC16 + -w，无 -DORDERED）
+    PartialLyric,      // 歌词区清晰灰阶局刷（GL16，全模式通用，无 -DORDERED）
+    PartialLyricFlash, // 歌词区周期性局部闪刷清底（GC16 + -f + -w，不动封面）
+    PartialColor,      // 彩墨控件局刷（GL16，进度条/播放键）
+    PartialFast,       // 黑白/暗夜控件快刷（DU，仅用于进度条/播放键，不用于歌词）
 }
 
 #[cfg(target_os = "linux")]
@@ -3173,10 +3291,9 @@ pub fn write_framebuffer(pm: &Pixmap, fb: &FbInfo, rot_steps: u8, flash: bool) {
     }
 
     if flash {
-        run_fbink(&["-q", "-w", "-s", "-W", "GC16", "-DORDERED", "-f"]);
+        run_fbink(&["-q", "-w", "-s", "-W", "GC16", "-f"]);
     } else {
-        // 去掉 -w，提交后立即返回，避免阻塞主渲染线程 450ms
-        run_fbink(&["-q", "-s", "-W", "GC16", "-DORDERED"]);
+        run_fbink(&["-q", "-w", "-s", "-W", "GC16"]);
     }
 }
 
@@ -3241,14 +3358,26 @@ pub fn write_framebuffer_rects(
         }
     }
 
-    // 统一提交局刷指令（不带 -w，内核 EPDC 会并发刷不重叠区域）
-    for (p_top, p_left, p_width, p_height, wave) in phys_cmds {
+    // 统一提交局刷指令：全局去掉 -DORDERED 网点；末尾或闪刷区域带 -w 防止下一帧并发覆写 /dev/fb0
+    let last_idx = phys_cmds.len().saturating_sub(1);
+    for (idx, (p_top, p_left, p_width, p_height, wave)) in phys_cmds.into_iter().enumerate() {
         let s_arg = format!("-stop={},left={},width={},height={}", p_top, p_left, p_width, p_height);
-        match wave {
-            WaveMode::FullFlash => run_fbink(&["-q", "-w", &s_arg, "-W", "GC16", "-DORDERED", "-f"]),
-            WaveMode::Full => run_fbink(&["-q", &s_arg, "-W", "GC16", "-DORDERED"]),
-            WaveMode::PartialColor => run_fbink(&["-q", &s_arg, "-W", "GL16", "-DORDERED"]),
-            WaveMode::PartialFast => run_fbink(&["-q", &s_arg, "-W", "DU", "-DORDERED"]),
+        let wait_here =
+            idx == last_idx || matches!(wave, WaveMode::FullFlash | WaveMode::PartialLyricFlash);
+        match (wave, wait_here) {
+            (WaveMode::FullFlash | WaveMode::PartialLyricFlash, _) => {
+                run_fbink(&["-q", "-w", &s_arg, "-W", "GC16", "-f"]);
+            }
+            (WaveMode::Full, true) => run_fbink(&["-q", "-w", &s_arg, "-W", "GC16"]),
+            (WaveMode::Full, false) => run_fbink(&["-q", &s_arg, "-W", "GC16"]),
+            (WaveMode::PartialLyric | WaveMode::PartialColor, true) => {
+                run_fbink(&["-q", "-w", &s_arg, "-W", "GL16"]);
+            }
+            (WaveMode::PartialLyric | WaveMode::PartialColor, false) => {
+                run_fbink(&["-q", &s_arg, "-W", "GL16"]);
+            }
+            (WaveMode::PartialFast, true) => run_fbink(&["-q", "-w", &s_arg, "-W", "DU"]),
+            (WaveMode::PartialFast, false) => run_fbink(&["-q", &s_arg, "-W", "DU"]),
         }
     }
 }

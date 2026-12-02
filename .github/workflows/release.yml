@@ -1,14 +1,54 @@
-name: Release
+name: CI & Auto Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  check-version:
+    name: Check release tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+      should_release: ${{ steps.ver.outputs.should_release }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Determine version & release necessity
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            SHOULD_RELEASE="true"
+          else
+            VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("pc/Cargo.toml", "rb"))["package"]["version"])')"
+            TAG="v${VERSION}"
+            set +e
+            git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1
+            rc=$?
+            set -e
+            if [[ "${rc}" -eq 0 ]]; then
+              SHOULD_RELEASE="false"
+            elif [[ "${rc}" -eq 2 ]]; then
+              SHOULD_RELEASE="true"
+            else
+              echo "git ls-remote failed with exit code ${rc}" >&2
+              exit "${rc}"
+            fi
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "should_release=${SHOULD_RELEASE}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved tag=${TAG}, should_release=${SHOULD_RELEASE}"
+
   macos:
     uses: ./.github/workflows/build-macos.yml
 
@@ -20,7 +60,8 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    needs: [macos, windows, kobo]
+    needs: [check-version, macos, windows, kobo]
+    if: ${{ needs.check-version.outputs.should_release == 'true' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -36,6 +77,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ needs.check-version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
