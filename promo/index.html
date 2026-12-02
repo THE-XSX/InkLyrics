@@ -86,7 +86,7 @@
                 <span></span><span></span><span></span><span></span>
               </div>
               <div class="smtc-text">
-                <strong>Windows SMTC 正在监听</strong>
+                <strong>Win SMTC / Mac 媒体监听中</strong>
                 <span id="smtcTrackName">晴天 - 周杰伦 · UDP:18924</span>
               </div>
             </div>
@@ -367,7 +367,7 @@
           <div class="spec-card" id="spec1">
             <div class="spec-num">Rust</div>
             <div class="spec-label">双端原生架构</div>
-            <div class="spec-desc">PC Windows SMTC 监听 + Kobo armv7-musl 直驱</div>
+            <div class="spec-desc">Win SMTC / macOS MediaRemote + Kobo armv7 直驱</div>
           </div>
           <div class="spec-card" id="spec2">
             <div class="spec-num">tiny-skia</div>
@@ -395,9 +395,9 @@
       <!-- SCENE 7: End Slate & Interactive Controls -->
       <section class="scene-outro" id="sceneOutro">
         <div class="outro-copy">
-          <div class="outro-badge">墨词 INKLYRICS · V0.2</div>
+          <div class="outro-badge">墨词 INKLYRICS · V0.2.1</div>
           <h2 class="outro-title">确实没什么用。<br /><span>但就是很想摆在桌上。</span></h2>
-          <p class="outro-desc">Kobo Clara / Libra 系列 · Windows 10/11 · 同一局域网即连即用</p>
+          <p class="outro-desc">Kobo Clara / Libra 系列 · Windows / macOS · 同一局域网即连即用</p>
           <div class="outro-cta-row">
             <button class="cta-primary" id="btnReplay" type="button">↻ 重播宣传片</button>
             <button class="cta-secondary" id="btnPlayInteractive" type="button">✦ 亲手戳一戳右边这台 Kobo</button>
@@ -466,30 +466,30 @@
             <div class="dl-item">
               <div class="dl-item-head">
                 <span class="dl-badge kobo">KOBO 电子书端</span>
-                <code>KoboRoot.tgz / lite.zip</code>
+                <code>InkLyrics-lite.zip</code>
               </div>
-              <p class="dl-item-desc">原厂设备将 <code>KoboRoot.tgz</code> 放入 <code>.kobo/</code> 重启安装；已装 KOReader + NickelMenu 可直接解压 <code>InkLyrics-lite.zip</code>（~665 KB）到根目录免重启。</p>
-              <div class="dl-item-actions-stack">
-                <div class="dl-item-actions">
-                  <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">⚡ 通用全量包 KoboRoot.tgz</a>
-                  <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/KoboRoot.tgz" target="_blank" rel="noopener noreferrer">原链</a>
-                </div>
-                <div class="dl-item-actions">
-                  <a class="dl-btn secondary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-lite.zip" target="_blank" rel="noopener noreferrer">⚡ KOReader 精简包 InkLyrics-lite.zip</a>
-                  <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-lite.zip" target="_blank" rel="noopener noreferrer">原链</a>
-                </div>
+              <p class="dl-item-desc">已装 KOReader + NickelMenu 可直接解压 <code>InkLyrics-lite.zip</code>（~665 KB）到根目录免重启，随后在 NickelMenu 点击 <code>InkLyrics</code> 即可启动。</p>
+              <div class="dl-item-actions">
+                <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-lite.zip" target="_blank" rel="noopener noreferrer">⚡ 加速下载 InkLyrics-lite.zip</a>
+                <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-lite.zip" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
               </div>
             </div>
 
             <div class="dl-item">
               <div class="dl-item-head">
-                <span class="dl-badge pc">WINDOWS PC 端</span>
-                <code>inklyrics-pc.exe</code>
+                <span class="dl-badge pc">电脑端 · WIN / MAC</span>
+                <code>exe / dmg</code>
               </div>
-              <p class="dl-item-desc">Windows 10/11 系统托盘服务（SMTC 实时监听与网易云 / QQ / LRCLib 歌词同步），首次运行请允许专用网络防火墙。</p>
-              <div class="dl-item-actions">
-                <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">⚡ 加速下载 inklyrics-pc.exe</a>
-                <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">GitHub 原链</a>
+              <p class="dl-item-desc">Windows 10/11（SMTC 监听，首次运行请放行专用网络防火墙）；macOS 13+ 通用版（拖入应用程序后先执行 <code>xattr -cr /Applications/InkLyrics.app</code> 并允许本地网络权限）。</p>
+              <div class="dl-item-actions-stack">
+                <div class="dl-item-actions">
+                  <a class="dl-btn secondary mac" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-macOS-universal.dmg" target="_blank" rel="noopener noreferrer">⚡ macOS 通用版 InkLyrics-macOS-universal.dmg</a>
+                  <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/InkLyrics-macOS-universal.dmg" target="_blank" rel="noopener noreferrer">原链</a>
+                </div>
+                <div class="dl-item-actions">
+                  <a class="dl-btn primary" href="https://gh-proxy.com/https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">⚡ Windows 版 inklyrics-pc.exe</a>
+                  <a class="dl-raw-link" href="https://github.com/THE-XSX/InkLyrics/releases/latest/download/inklyrics-pc.exe" target="_blank" rel="noopener noreferrer">原链</a>
+                </div>
               </div>
             </div>
           </div>

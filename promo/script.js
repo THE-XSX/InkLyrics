@@ -778,7 +778,7 @@
     if (t < 12.2) {
       el.sceneBadge.textContent = "SCENE 01 · 工位摸鱼伴侣";
       el.captionMain.textContent = "电脑屏幕留给代码和文档，歌词留给一张电子纸。";
-      el.captionSub.textContent = "Windows SMTC 自动抓歌 + 局域网 UDP 秒连，无需输 IP。";
+      el.captionSub.textContent = "桌面端自动抓歌 + 局域网 UDP 秒连，无需输 IP。";
     } else if (t < 17.5) {
       el.sceneBadge.textContent = "SCENE 01 · 专治 Alt-Tab";
       el.captionMain.textContent = "工作效率提升 0%。桌面顺眼程度提升 300%。";

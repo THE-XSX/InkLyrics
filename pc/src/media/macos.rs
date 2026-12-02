@@ -574,7 +574,7 @@ impl OsascriptFallback {
         let cfg = ureq::Agent::config_builder()
             .tls_config(tls)
             .timeout_global(Some(Duration::from_secs(4)))
-            .user_agent("InkLyrics/0.2")
+            .user_agent("InkLyrics/0.2.1")
             .build();
 
         Self {

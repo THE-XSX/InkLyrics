@@ -145,11 +145,11 @@ impl LyricStore {
             .root_certs(ureq::tls::RootCerts::WebPki)
             .build();
         #[cfg(target_os = "macos")]
-        const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) InkLyrics/0.2";
+        const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) InkLyrics/0.2.1";
         #[cfg(target_os = "windows")]
-        const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) InkLyrics/0.2";
+        const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) InkLyrics/0.2.1";
         #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-        const USER_AGENT: &str = "InkLyrics/0.2";
+        const USER_AGENT: &str = "InkLyrics/0.2.1";
 
         let cfg = ureq::Agent::config_builder()
             .tls_config(tls)
