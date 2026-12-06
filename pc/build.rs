@@ -1,3 +1,4 @@
+#[cfg(target_os = "windows")]
 fn has_windres() -> bool {
     let path_var = std::env::var_os("PATH").unwrap_or_default();
     for dir in std::env::split_paths(&path_var) {
@@ -10,6 +11,7 @@ fn has_windres() -> bool {
     false
 }
 
+#[cfg(target_os = "windows")]
 fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
@@ -30,3 +32,6 @@ fn main() {
         panic!("Failed to compile Windows resources: {}", e);
     }
 }
+
+#[cfg(not(target_os = "windows"))]
+fn main() {}
