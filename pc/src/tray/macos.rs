@@ -165,53 +165,15 @@ fn toggle_autorun() {
     let _ = fs::write(&plist_path, plist_xml);
 }
 
-/// Renders a crisp 32x32 (@2x = 16x16 pt) monochrome template vinyl icon for macOS menu bar.
-fn create_vinyl_icon() -> Icon {
-    const SIZE: usize = 32;
-    let mut rgba = vec![0u8; SIZE * SIZE * 4];
-    let c = 15.5f32;
-
-    for y in 0..SIZE {
-        for x in 0..SIZE {
-            let dx = x as f32 - c;
-            let dy = y as f32 - c;
-            let dist = (dx * dx + dy * dy).sqrt();
-
-            // Template image relies strictly on alpha channel so macOS adapts automatically to light/dark menu bars.
-            let alpha = if dist <= 2.1 {
-                0.0
-            } else if dist < 2.8 {
-                ((dist - 2.1) / 0.7) * 235.0
-            } else if dist <= 5.2 {
-                235.0
-            } else if dist < 6.4 {
-                0.0
-            } else if dist < 7.0 {
-                ((dist - 6.4) / 0.6) * 255.0
-            } else if dist <= 13.0 {
-                // Subtle concentric vinyl grooves
-                let groove = if (dist - 8.8).abs() < 0.45 || (dist - 11.0).abs() < 0.45 {
-                    165.0
-                } else {
-                    255.0
-                };
-                groove
-            } else if dist <= 14.0 {
-                (1.0 - (dist - 13.0)) * 255.0
-            } else {
-                0.0
-            };
-
-            let idx = (y * SIZE + x) * 4;
-            rgba[idx] = 0;
-            rgba[idx + 1] = 0;
-            rgba[idx + 2] = 0;
-            rgba[idx + 3] = alpha.round().clamp(0.0, 255.0) as u8;
-        }
-    }
-
-    Icon::from_rgba_with_scale(rgba, SIZE as u32, SIZE as u32, 2.0)
-        .expect("Failed to create 32x32 vinyl menu bar icon")
+/// Renders the 36x36 (@2x = 18x18 pt) monochrome template logo icon for macOS menu bar.
+fn create_logo_icon() -> Icon {
+    const TRAY_PNG: &[u8] = include_bytes!("../../../assets/tray-macos.png");
+    let img = image::load_from_memory(TRAY_PNG)
+        .expect("Failed to decode embedded tray-macos.png")
+        .to_rgba8();
+    let (w, h) = img.dimensions();
+    Icon::from_rgba_with_scale(img.into_raw(), w, h, 2.0)
+        .expect("Failed to create 36x36 logo menu bar icon")
 }
 
 pub fn run_tray_loop(http_port: u16, status_provider: Arc<Mutex<String>>) {
@@ -239,7 +201,7 @@ pub fn run_tray_loop(http_port: u16, status_provider: Arc<Mutex<String>>) {
     let quit_item = MenuItem::new("退出 墨词", true, None);
     let _ = menu.append_items(&[&header_item, &track_item, &sep, &autorun_item, &quit_item]);
 
-    let icon = create_vinyl_icon();
+    let icon = create_logo_icon();
     let tray_icon = TrayIconBuilder::new()
         .with_menu(Box::new(menu))
         .with_icon_templated(icon)

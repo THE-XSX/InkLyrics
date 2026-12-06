@@ -38,6 +38,24 @@ ditto "${FRAMEWORK_PATH}" "${APP_DIR}/Contents/Resources/MediaRemoteAdapter.fram
 cp -f "${PL_PATH}" "${APP_DIR}/Contents/Resources/mediaremote-adapter.pl"
 chmod 755 "${APP_DIR}/Contents/Resources/mediaremote-adapter.pl"
 
+LOGO_PNG="${REPO_ROOT}/assets/logo.png"
+if [[ -f "${LOGO_PNG}" ]] && command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1; then
+    ICONSET_DIR="$(mktemp -d)/AppIcon.iconset"
+    mkdir -p "${ICONSET_DIR}"
+    sips -z 16 16     "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_16x16.png" >/dev/null
+    sips -z 32 32     "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_16x16@2x.png" >/dev/null
+    sips -z 32 32     "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_32x32.png" >/dev/null
+    sips -z 64 64     "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_32x32@2x.png" >/dev/null
+    sips -z 128 128   "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_128x128.png" >/dev/null
+    sips -z 256 256   "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_128x128@2x.png" >/dev/null
+    sips -z 256 256   "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_256x256.png" >/dev/null
+    sips -z 512 512   "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_256x256@2x.png" >/dev/null
+    sips -z 512 512   "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_512x512.png" >/dev/null
+    sips -z 1024 1024 "${LOGO_PNG}" --out "${ICONSET_DIR}/icon_512x512@2x.png" >/dev/null
+    iconutil -c icns "${ICONSET_DIR}" -o "${APP_DIR}/Contents/Resources/AppIcon.icns"
+    rm -rf "$(dirname "${ICONSET_DIR}")"
+fi
+
 if [[ "${SIGN_IDENTITY}" == "-" ]]; then
     codesign --force --deep --sign - "${APP_DIR}"
 else

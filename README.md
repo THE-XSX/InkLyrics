@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo.png" />
+    <img src="assets/logo.png" width="128" alt="墨词 InkLyrics Logo" />
+  </picture>
+</p>
+
 # 墨词 (InkLyrics)
 
 **墨词（InkLyrics）**——将闲置的 Kobo 电子书变成电脑（Windows / macOS）的无线桌面音乐歌词副屏与播放控制器。

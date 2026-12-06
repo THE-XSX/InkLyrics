@@ -126,39 +126,78 @@ fn toggle_autorun() {
     }
 }
 
-/// Renders a crisp 16x16 terracotta vinyl tray icon without external .ico files.
-fn create_vinyl_icon() -> HICON {
-    let mut bgra = [0u8; 16 * 16 * 4];
-    let mut mask = [0xFFu8; 16 * 2];
-    let c = 7.5f32;
-    for y in 0..16 {
-        for x in 0..16 {
-            let dx = x as f32 - c;
-            let dy = y as f32 - c;
-            let dist = (dx * dx + dy * dy).sqrt();
-            let idx = (y * 16 + x) * 4;
-            if dist <= 7.2 {
-                // Clear mask bit for opaque pixels
-                mask[y * 2 + (x / 8)] &= !(0x80u8 >> (x % 8));
-                let (r, g, b) = if dist < 1.3 {
-                    (245, 238, 224)
-                } else if dist < 3.1 {
-                    (200, 70, 30) // #C8461E terracotta label
-                } else if dist < 6.4 {
-                    (28, 25, 22) // dark vinyl grooves
+fn is_taskbar_dark() -> bool {
+    unsafe {
+        let mut hkey = windows::Win32::System::Registry::HKEY::default();
+        if RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"),
+            0,
+            KEY_READ,
+            &mut hkey,
+        )
+        .is_err()
+        {
+            return false;
+        }
+        let mut val: u32 = 1;
+        let mut len: u32 = size_of::<u32>() as u32;
+        let ok = RegQueryValueExW(
+            hkey,
+            w!("SystemUsesLightTheme"),
+            None,
+            None,
+            Some((&mut val as *mut u32).cast()),
+            Some(&mut len),
+        )
+        .is_ok();
+        let _ = RegCloseKey(hkey);
+        ok && val == 0
+    }
+}
+
+/// Renders the transparent InkLyrics logo tray icon embedded from assets/tray-win.png.
+fn create_logo_icon() -> HICON {
+    const TRAY_PNG: &[u8] = include_bytes!("../../../assets/tray-win.png");
+    let img = image::load_from_memory(TRAY_PNG)
+        .expect("Failed to decode embedded tray-win.png")
+        .to_rgba8();
+    let (w, h) = img.dimensions();
+    let dark_taskbar = is_taskbar_dark();
+
+    let mut bgra = vec![0u8; (w * h * 4) as usize];
+    let mask_row_bytes = (((w + 15) / 16) * 2) as usize;
+    let mut mask = vec![0xFFu8; mask_row_bytes * (h as usize)];
+
+    for (y, row) in img.rows().enumerate() {
+        for (x, px) in row.enumerate() {
+            let [mut r, mut g, mut b, a] = px.0;
+            if dark_taskbar && a > 0 {
+                if r.saturating_sub(b) < 35 {
+                    r = 242;
+                    g = 236;
+                    b = 225;
                 } else {
-                    (200, 70, 30) // outer rim
-                };
-                bgra[idx] = b;
-                bgra[idx + 1] = g;
-                bgra[idx + 2] = r;
-                bgra[idx + 3] = 255;
+                    let t = ((r.saturating_sub(b) - 35) as f32 / 100.0).min(1.0);
+                    r = (242.0 * (1.0 - t) + 216.0 * t).round() as u8;
+                    g = (236.0 * (1.0 - t) + 82.0 * t).round() as u8;
+                    b = (225.0 * (1.0 - t) + 38.0 * t).round() as u8;
+                }
             }
+            if a > 0 {
+                mask[y * mask_row_bytes + (x / 8)] &= !(0x80u8 >> (x % 8));
+            }
+            let idx = (y * (w as usize) + x) * 4;
+            bgra[idx] = b;
+            bgra[idx + 1] = g;
+            bgra[idx + 2] = r;
+            bgra[idx + 3] = a;
         }
     }
+
     unsafe {
-        let hbm_color = CreateBitmap(16, 16, 1, 32, Some(bgra.as_ptr().cast()));
-        let hbm_mask = CreateBitmap(16, 16, 1, 1, Some(mask.as_ptr().cast()));
+        let hbm_color = CreateBitmap(w as i32, h as i32, 1, 32, Some(bgra.as_ptr().cast()));
+        let hbm_mask = CreateBitmap(w as i32, h as i32, 1, 1, Some(mask.as_ptr().cast()));
         let info = ICONINFO {
             fIcon: true.into(),
             xHotspot: 0,
@@ -363,7 +402,7 @@ pub fn run_tray_loop(http_port: u16, status_provider: Arc<Mutex<String>>) {
         )
         .unwrap_or_default();
 
-        let icon = create_vinyl_icon();
+        let icon = create_logo_icon();
         let taskbar_msg = RegisterWindowMessageW(w!("TaskbarCreated"));
         *TRAY_STATE.lock().unwrap() = Some(TrayState {
             status_provider,
