@@ -58,6 +58,9 @@ export NICKEL_HOME="${NICKEL_HOME:-/mnt/onboard/.kobo}"
 export INTERFACE="${INTERFACE:-eth0}"
 export WIFI_MODULE="${WIFI_MODULE:-8189fs}"
 export PLATFORM="${PLATFORM:-mx6ull-ntx}"
+if [ -z "${PRODUCT}" ] && [ -x /bin/kobo_config.sh ]; then
+    PRODUCT="$(/bin/kobo_config.sh 2>/dev/null)"
+fi
 export PRODUCT="${PRODUCT:-luna}"
 export LANG="${LANG:-en_US.UTF-8}"
 export PATH="/sbin:/bin:/usr/sbin:/usr/bin:/usr/lib:"

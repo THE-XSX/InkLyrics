@@ -1,4 +1,3 @@
-#[cfg(target_os = "linux")]
 mod input;
 mod net;
 mod render;
@@ -148,6 +147,7 @@ fn dump_ui_screens(out_dir: &str) {
         stride_bytes: 1264 * 4,
         bpp: 32,
         is_bgra: true,
+        rotate: 1,
     };
 
     let custom_font_id = fonts
@@ -438,13 +438,14 @@ fn run_device_app(fonts: Arc<Fonts>) {
         toast: None,
     };
 
-    let calib = TouchCalib {
-        fb_w: fb.width,
-        fb_h: fb.height,
-        swap: cfg.touch_swap,
-        flip_x: cfg.touch_flip_x,
-        flip_y: cfg.touch_flip_y,
-    };
+    let calib = TouchCalib::from_fb(
+        fb.width,
+        fb.height,
+        fb.rotate,
+        cfg.touch_swap,
+        cfg.touch_flip_x,
+        cfg.touch_flip_y,
+    );
 
     let ctx = Arc::new(Mutex::new(AppCtx {
         st: MusicState::default(),

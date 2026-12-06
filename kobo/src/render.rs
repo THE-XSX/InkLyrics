@@ -39,6 +39,7 @@ pub struct FbInfo {
     pub stride_bytes: usize,
     pub bpp: u32,
     pub is_bgra: bool,
+    pub rotate: u32,
 }
 
 impl Default for FbInfo {
@@ -49,6 +50,7 @@ impl Default for FbInfo {
             stride_bytes: 768 * 4,
             bpp: 32,
             is_bgra: true,
+            rotate: 0,
         }
     }
 }
@@ -77,7 +79,9 @@ struct FbVarScreeninfo {
     green: FbBitfield,
     blue: FbBitfield,
     transp: FbBitfield,
-    _pad: [u32; 24],
+    _timing: [u32; 14], // nonstd..vmode (u32 indices 20..33)
+    rotate: u32,        // u32 index 34
+    _tail: [u32; 9],    // colorspace + reserved + slack
 }
 
 #[cfg(target_os = "linux")]
@@ -96,7 +100,9 @@ impl Default for FbVarScreeninfo {
             green: FbBitfield::default(),
             blue: FbBitfield::default(),
             transp: FbBitfield::default(),
-            _pad: [0; 24],
+            _timing: [0; 14],
+            rotate: 0,
+            _tail: [0; 9],
         }
     }
 }
@@ -177,6 +183,7 @@ impl FbInfo {
             stride_bytes,
             bpp,
             is_bgra,
+            rotate: vinfo.rotate,
         }
     }
 
