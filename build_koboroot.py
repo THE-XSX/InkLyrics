@@ -193,7 +193,13 @@ def add_zip_bytes(zf: zipfile.ZipFile, arcname: str, data: bytes, mode: int, dt:
     zf.writestr(info, data, compresslevel=9)
 
 
-def build_lite_zip(arm_bin_bytes: bytes, launcher_sh: bytes, nm_bytes: bytes) -> Path:
+def build_lite_zip(
+    arm_bin_bytes: bytes,
+    launcher_sh: bytes,
+    nm_bytes: bytes,
+    mtk_handoff_so: bytes,
+    mtk_rebind_sh: bytes,
+) -> Path:
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     out_zip = DIST_DIR / "InkLyrics-lite.zip"
     dt = time.localtime()[:6]
@@ -201,6 +207,8 @@ def build_lite_zip(arm_bin_bytes: bytes, launcher_sh: bytes, nm_bytes: bytes) ->
         add_zip_bytes(zf, ".adds/nm/inklyrics", nm_bytes, 0o644, dt)
         add_zip_bytes(zf, ".adds/alpine/inklyrics", arm_bin_bytes, 0o755, dt)
         add_zip_bytes(zf, ".adds/alpine/inklyrics.sh", launcher_sh, 0o755, dt)
+        add_zip_bytes(zf, ".adds/alpine/libkobo-wmt-handoff-v2.so", mtk_handoff_so, 0o755, dt)
+        add_zip_bytes(zf, ".adds/alpine/mtk-bt-rebind.sh", mtk_rebind_sh, 0o755, dt)
     size_kb = out_zip.stat().st_size / 1024
     print(f"Done! {out_zip} ({size_kb:.1f} KB)")
     return out_zip
@@ -217,8 +225,10 @@ def build_package(skip_build: bool = False, lite_only: bool = False) -> Path:
     arm_bin_bytes = ARM_BIN.read_bytes()
     launcher_sh = (ROOT / "inklyrics.sh").read_bytes().replace(b"\r\n", b"\n")
     nm_bytes = NM_CONFIG_CONTENT.encode("utf-8")
+    mtk_handoff_so = (ROOT / "mtk-handoff" / "libkobo-wmt-handoff-v2.so").read_bytes()
+    mtk_rebind_sh = (ROOT / "mtk-handoff" / "mtk-bt-rebind.sh").read_bytes().replace(b"\r\n", b"\n")
 
-    lite_zip = build_lite_zip(arm_bin_bytes, launcher_sh, nm_bytes)
+    lite_zip = build_lite_zip(arm_bin_bytes, launcher_sh, nm_bytes, mtk_handoff_so, mtk_rebind_sh)
     if lite_only:
         return lite_zip
 
@@ -235,6 +245,8 @@ def build_package(skip_build: bool = False, lite_only: bool = False) -> Path:
         add_tar_bytes(tf, "./mnt/onboard/.adds/nm/inklyrics", nm_bytes, 0o644, now)
         add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/inklyrics", arm_bin_bytes, 0o755, now)
         add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/inklyrics.sh", launcher_sh, 0o755, now)
+        add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/libkobo-wmt-handoff-v2.so", mtk_handoff_so, 0o755, now)
+        add_tar_bytes(tf, "./mnt/onboard/.adds/alpine/mtk-bt-rebind.sh", mtk_rebind_sh, 0o755, now)
         add_tar_bytes(
             tf,
             "./mnt/onboard/.adds/alpine/fbink",
