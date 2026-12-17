@@ -5,6 +5,7 @@
 
 # Build & packaging outputs
 /dist/
+/outputs/
 /.cache_deps/
 *.tgz
 

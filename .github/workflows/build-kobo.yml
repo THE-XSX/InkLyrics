@@ -36,6 +36,6 @@ jobs:
         with:
           name: InkLyrics-Kobo
           path: |
-            dist/KoboRoot.tgz
-            dist/InkLyrics-lite.zip
+            outputs/KoboRoot.tgz
+            outputs/InkLyrics-lite.zip
           if-no-files-found: error

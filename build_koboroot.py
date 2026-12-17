@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Package Kobo installers:
-1) dist/KoboRoot.tgz     (universal all-device Kobo drag-and-drop installer)
-2) dist/InkLyrics-lite.zip (minimal ~600 KB overlay for Kobo with KOReader + NickelMenu)
+1) outputs/KoboRoot.tgz     (universal all-device Kobo drag-and-drop installer)
+2) outputs/InkLyrics-lite.zip (minimal ~600 KB overlay for Kobo with KOReader + NickelMenu)
 
 Layout inside KoboRoot.tgz (extracted at / by Kobo firmware update):
   ./usr/local/Kobo/imageformats/libnm.so             (NickelMenu v0.6.0)
@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / ".cache_deps"
-DIST_DIR = ROOT / "dist"
+OUT_DIR = ROOT / "outputs"
 ARM_BIN = ROOT / "kobo" / "target" / "armv7-unknown-linux-musleabihf" / "release" / "inklyrics"
 
 NICKELMENU_URL = "https://github.com/pgaskin/NickelMenu/releases/download/v0.6.0/KoboRoot.tgz"
@@ -200,8 +200,8 @@ def build_lite_zip(
     mtk_handoff_so: bytes,
     mtk_rebind_sh: bytes,
 ) -> Path:
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
-    out_zip = DIST_DIR / "InkLyrics-lite.zip"
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_zip = OUT_DIR / "InkLyrics-lite.zip"
     dt = time.localtime()[:6]
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         add_zip_bytes(zf, ".adds/nm/inklyrics", nm_bytes, 0o644, dt)
@@ -216,7 +216,7 @@ def build_lite_zip(
 
 def build_package(skip_build: bool = False, lite_only: bool = False) -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     if not skip_build:
         build_arm_binary()
@@ -235,7 +235,7 @@ def build_package(skip_build: bool = False, lite_only: bool = False) -> Path:
     libnm, nm_doc = ensure_nickelmenu()
     ko_deps = ensure_koreader_deps()
 
-    out_tgz = DIST_DIR / "KoboRoot.tgz"
+    out_tgz = OUT_DIR / "KoboRoot.tgz"
     now = int(time.time())
 
     print(f"[4/4] Creating {out_tgz} ...")
@@ -284,7 +284,7 @@ def build_package(skip_build: bool = False, lite_only: bool = False) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build KoboRoot.tgz and InkLyrics-lite.zip for InkLyrics")
     parser.add_argument("--no-build", action="store_true", help="Skip cargo build step")
-    parser.add_argument("--lite-only", action="store_true", help="Only build dist/InkLyrics-lite.zip")
+    parser.add_argument("--lite-only", action="store_true", help="Only build outputs/InkLyrics-lite.zip")
     args = parser.parse_args()
     build_package(skip_build=args.no_build, lite_only=args.lite_only)
 

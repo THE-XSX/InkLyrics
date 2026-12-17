@@ -33,12 +33,12 @@ jobs:
         shell: pwsh
         run: |
           cargo build --manifest-path pc/Cargo.toml --release
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item -Force pc/target/release/inklyrics-pc.exe dist/inklyrics-pc.exe
+          New-Item -ItemType Directory -Force -Path outputs | Out-Null
+          Copy-Item -Force pc/target/release/inklyrics-pc.exe outputs/inklyrics-pc.exe
 
       - name: Upload inklyrics-pc.exe
         uses: actions/upload-artifact@v7
         with:
           name: InkLyrics-Windows-x64
-          path: dist/inklyrics-pc.exe
+          path: outputs/inklyrics-pc.exe
           if-no-files-found: error

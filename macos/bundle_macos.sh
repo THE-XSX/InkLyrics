@@ -4,10 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-BIN_PATH="${1:-${INKLYRICS_BIN:-${REPO_ROOT}/dist/inklyrics-pc}}"
+BIN_PATH="${1:-${INKLYRICS_BIN:-${REPO_ROOT}/outputs/inklyrics-pc}}"
 FRAMEWORK_PATH="${2:-${MEDIAREMOTE_FRAMEWORK:-}}"
 PL_PATH="${3:-${MEDIAREMOTE_PL:-}}"
-OUT_DIR="${4:-${OUT_DIR:-${REPO_ROOT}/dist}}"
+OUT_DIR="${4:-${OUT_DIR:-${REPO_ROOT}/outputs}}"
 SIGN_IDENTITY="${APPLE_SIGN_IDENTITY:--}"
 
 if [[ ! -f "${BIN_PATH}" ]]; then

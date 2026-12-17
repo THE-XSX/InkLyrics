@@ -39,25 +39,25 @@ jobs:
         run: |
           cargo build --manifest-path pc/Cargo.toml --release --target aarch64-apple-darwin
           cargo build --manifest-path pc/Cargo.toml --release --target x86_64-apple-darwin
-          mkdir -p dist
+          mkdir -p outputs
           lipo -create \
             pc/target/aarch64-apple-darwin/release/inklyrics-pc \
             pc/target/x86_64-apple-darwin/release/inklyrics-pc \
-            -output dist/inklyrics-pc
-          lipo -info dist/inklyrics-pc
+            -output outputs/inklyrics-pc
+          lipo -info outputs/inklyrics-pc
 
       - name: Bundle InkLyrics.app and create DMG
         run: |
           chmod +x macos/bundle_macos.sh
           ./macos/bundle_macos.sh \
-            dist/inklyrics-pc \
+            outputs/inklyrics-pc \
             /tmp/mediaremote-adapter/build/MediaRemoteAdapter.framework \
             /tmp/mediaremote-adapter/bin/mediaremote-adapter.pl \
-            dist
+            outputs
 
       - name: Upload InkLyrics-macOS-universal.dmg
         uses: actions/upload-artifact@v7
         with:
           name: InkLyrics-macOS-universal
-          path: dist/InkLyrics-macOS-universal.dmg
+          path: outputs/InkLyrics-macOS-universal.dmg
           if-no-files-found: error
